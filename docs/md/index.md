@@ -66,7 +66,7 @@ Here are some important course links:
       <strong>Submission deadlines</strong>
       <ul style="margin:0.25rem 0 0; padding-left:1.25rem;">
         <li><strong>Video — before class on Wednesday, 2 December:</strong> All groups, including those presenting on 9 December, should submit their <strong>four-minute video</strong> using the video submission form <a href="https://forms.gle/ZCdqbbpNJPhVvwqr6"><strong>[link]</strong></a>.</li>
-        <li><strong>Abstract and report — <del>Wednesday, 9</del> Saturday, 12 December at 00:00:</strong> Submit both using the final submission form <a href="https://forms.gle/Tgh5fTQhJbgJnAV3A"><strong>[link]</strong></a>. You can also upload a revised video by this date using the original video submission form <a href="https://forms.gle/ZCdqbbpNJPhVvwqr6"><strong>[link]</strong></a>.</li>
+        <li><strong>Abstract and report — <del>Wednesday, 9</del> Saturday, 12 December at EOD</strong> Submit both using the final submission form <a href="https://forms.gle/Tgh5fTQhJbgJnAV3A"><strong>[link]</strong></a>. You can also upload a revised video by this date using the original video submission form <a href="https://forms.gle/ZCdqbbpNJPhVvwqr6"><strong>[link]</strong></a>.</li>
       </ul>
     </li>
   </ul>
