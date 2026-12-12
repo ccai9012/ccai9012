@@ -14,9 +14,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
-    /* ==========================================================================
-       DESIGN TOKENS: HKU HERITAGE ARCHITECTURAL SYSTEM
-       ========================================================================== */
     :root {
       --hku-emerald: #004B3E;
       --hku-obsidian: #061F1A;
@@ -41,15 +38,16 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      overflow-x: hidden;
+    }
+
+    body {
+      overflow-x: clip;
     }
 
     .font-serif-editorial { font-family: 'Newsreader', Georgia, serif; }
     .font-mono-tech { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
 
-    /* ==========================================================================
-       1. ADAPTIVE STICKY GLASS NAVBAR
-       ========================================================================== */
+    /* 1. ADAPTIVE STICKY GLASS NAVBAR */
     .site-nav {
       position: fixed;
       top: 0;
@@ -59,7 +57,9 @@
       height: 72px;
       display: flex;
       align-items: center;
-      background: transparent;
+      background: rgba(6, 31, 26, 0.42);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       color: #FFFFFF;
       transition: background-color 0.4s var(--ease-editorial),
@@ -69,7 +69,7 @@
     }
 
     .site-nav.is-scrolled {
-      background: rgba(248, 248, 246, 0.88);
+      background: rgba(248, 248, 246, 0.92);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--hairline);
@@ -146,9 +146,7 @@
       transform: translateY(0);
     }
 
-    /* ==========================================================================
-       2. CINEMATIC HERO & SUBTLE ARCHITECTURAL AMBIENCE
-       ========================================================================== */
+    /* 2. CINEMATIC HERO & SUBTLE ARCHITECTURAL AMBIENCE */
     .hero-section {
       position: relative;
       min-height: 92vh;
@@ -192,18 +190,11 @@
       pointer-events: none;
     }
 
-    /* ==========================================================================
-       3. SCROLL REVEAL & EDITORIAL LINKS
-       ========================================================================== */
+    /* 3. FAIL-SAFE VISIBLE SECTIONS */
     .reveal {
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.8s var(--ease-editorial), transform 0.8s var(--ease-editorial);
-    }
-
-    .reveal.is-visible {
       opacity: 1;
-      transform: translateY(0);
+      transform: none;
+      transition: opacity 0.65s var(--ease-editorial), transform 0.65s var(--ease-editorial);
     }
 
     .editorial-link {
@@ -234,9 +225,7 @@
       transform: scaleX(1);
     }
 
-    /* ==========================================================================
-       4. COURSE AI CHAT INTERFACE
-       ========================================================================== */
+    /* 4. COURSE AI CHAT INTERFACE */
     .chat-messages {
       scrollbar-width: thin;
       scrollbar-color: #D1D9D6 transparent;
@@ -258,9 +247,7 @@
     .typing-dot:nth-child(2) { animation-delay: 0.16s; }
     .typing-dot:nth-child(3) { animation-delay: 0.32s; }
 
-    /* ==========================================================================
-       5. CURATED GALLERY & LIGHTBOX
-       ========================================================================== */
+    /* 5. CURATED GALLERY & LIGHTBOX */
     .gallery-tab {
       position: relative;
       padding: 0.75rem 0;
@@ -322,25 +309,20 @@
 </head>
 <body>
 
-  <!-- ========================================================================
-       STICKY ADAPTIVE NAVIGATION BAR
-       ======================================================================== -->
+  <!-- STICKY ADAPTIVE NAVIGATION BAR -->
   <header id="siteNav" class="site-nav">
     <div class="max-w-7xl mx-auto w-full px-5 sm:px-8 flex items-center justify-between gap-4">
-      <!-- Left: Logo Mark + HKU Tag -->
       <a href="#overview" class="flex items-center gap-2.5 group" aria-label="CCAI9012 Cover Home">
         <span class="font-serif-editorial text-xl font-medium tracking-tight">CCAI9012</span>
         <span class="h-4 w-px bg-[#B69356]"></span>
         <span class="font-mono-tech text-[11px] tracking-[0.16em] uppercase opacity-85">HKU</span>
       </a>
 
-      <!-- Center: Anchor Links + Course Pages Dropdown -->
       <nav class="hidden md:flex items-center gap-7" aria-label="Primary Navigation">
         <a href="#overview" class="nav-link">Overview</a>
         <a href="#assistant" class="nav-link">Course AI</a>
         <a href="#gallery" class="nav-link">Gallery</a>
 
-        <!-- Public Course Pages Dropdown -->
         <div id="pagesDropdown" class="dropdown-wrapper relative">
           <button id="pagesDropdownBtn" type="button" class="nav-link inline-flex items-center gap-1 cursor-pointer" aria-expanded="false" aria-haspopup="true">
             <span>Course Pages</span>
@@ -363,8 +345,8 @@
                 <a href="reading_material.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Reading Materials</a>
                 <div class="my-1 border-t border-[#E2E6E4]"></div>
                 <a href="pi_mechanics.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">I. Mechanics of AI</a>
-                <a href="pii_responsibility.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">II. Responsibility & AI</a>
-                <a href="piii_data_and_risks.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">III. Datasets & Risks</a>
+                <a href="pii_responsibility.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">II. Responsibility &amp; AI</a>
+                <a href="piii_data_and_risks.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">III. Datasets &amp; Risks</a>
                 <div class="my-1 border-t border-[#E2E6E4]"></div>
                 <a href="installation.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Installation Guide</a>
                 <a href="starter_kits/index.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Starter Kits</a>
@@ -375,7 +357,6 @@
         </div>
       </nav>
 
-      <!-- Right: Primary CTA to Original Home Hub + Mobile Menu Button -->
       <div class="flex items-center gap-2.5">
         <a href="index.html" class="nav-cta-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-medium">
           <span>Enter Course Hub</span>
@@ -410,7 +391,7 @@
         <a href="reading_material.html">Reading Materials</a>
         <a href="pi_mechanics.html">I. Mechanics of AI</a>
         <a href="pii_responsibility.html">II. Responsibility</a>
-        <a href="piii_data_and_risks.html">III. Datasets & Risks</a>
+        <a href="piii_data_and_risks.html">III. Datasets &amp; Risks</a>
         <a href="installation.html">Installation Guide</a>
         <a href="starter_kits/index.html">Starter Kits</a>
         <a href="datasets.html">Datasets Reference</a>
@@ -418,14 +399,11 @@
     </div>
   </header>
 
-  <!-- ========================================================================
-       SECTION 1: CINEMATIC HERO & CONCISE COURSE INTRODUCTION
-       ======================================================================== -->
+  <!-- SECTION 1: CINEMATIC HERO & CONCISE COURSE INTRODUCTION -->
   <section id="overview" class="hero-section">
     <div class="hero-grid-overlay" aria-hidden="true"></div>
     <div class="hero-ambient-glow" aria-hidden="true"></div>
 
-    <!-- Subtle SVG Architectural Arcs -->
     <svg class="absolute right-[-6%] top-[12%] w-[520px] h-[520px] opacity-[0.12] pointer-events-none hidden lg:block" viewBox="0 0 500 500" fill="none" aria-hidden="true">
       <circle cx="250" cy="250" r="230" stroke="#B69356" stroke-width="0.9" />
       <circle cx="250" cy="250" r="170" stroke="#00A888" stroke-width="0.9" stroke-dasharray="4 6" />
@@ -436,7 +414,6 @@
 
     <div class="h-24"></div>
 
-    <!-- Hero Center Content -->
     <div class="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 my-auto py-12 sm:py-16">
       <div class="max-w-3xl">
         <p class="font-mono-tech text-[11px] sm:text-xs tracking-[0.18em] uppercase text-[#B69356] mb-5">
@@ -449,7 +426,6 @@
           Using AI creatively and responsibly across disciplines. Explore AI as a tool for critical inquiry, design thinking, and communication, building practical AI literacy while examining ethics, fairness, and sustainability across media, public systems, and urban life.
         </p>
 
-        <!-- Action Pills -->
         <div class="flex flex-wrap items-center gap-3.5">
           <a href="index.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#F8F8F6] text-[#061F1A] text-sm font-medium border-[1.5px] border-[#B69356] shadow-[0_0_0_1px_rgba(182,147,86,0.28)] hover:bg-transparent hover:text-white hover:border-[#D4B475] transition-all duration-300">
             <span>Enter Course Hub (Home)</span>
@@ -465,7 +441,6 @@
       </div>
     </div>
 
-    <!-- 4-Column Metadata Bar -->
     <div class="relative z-10 border-t border-white/15 bg-black/15 backdrop-blur-sm">
       <div class="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/15">
         <div class="py-5 sm:pr-6">
@@ -478,11 +453,11 @@
         </div>
         <div class="py-5 sm:px-6">
           <p class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-[#B69356] mb-1">FORMAT</p>
-          <p class="text-sm text-white/90 font-light">Lectures, Tutorials & Team Project</p>
+          <p class="text-sm text-white/90 font-light">Lectures, Tutorials &amp; Team Project</p>
         </div>
         <div class="py-5 sm:pl-6">
           <p class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-[#B69356] mb-1">FOCUS</p>
-          <p class="text-sm text-white/90 font-light">AI Literacy, Ethics & Sustainability</p>
+          <p class="text-sm text-white/90 font-light">AI Literacy, Ethics &amp; Sustainability</p>
         </div>
       </div>
     </div>
@@ -508,7 +483,7 @@
         <a href="pii_responsibility.html" class="group bg-white border border-[#E2E6E4] rounded-xl p-7 hover:border-[#008B72] transition-all duration-300 flex flex-col justify-between">
           <div>
             <p class="font-mono-tech text-xs tracking-[0.14em] text-[#B69356] mb-3">02 / PILLAR II</p>
-            <h2 class="font-serif-editorial text-2xl text-[#101816] group-hover:text-[#004B3E] transition-colors mb-2.5">Responsibility & AI</h2>
+            <h2 class="font-serif-editorial text-2xl text-[#101816] group-hover:text-[#004B3E] transition-colors mb-2.5">Responsibility &amp; AI</h2>
             <p class="text-sm text-[#4A5954] leading-relaxed font-light">
               Make AI responsible to you. Bias, transparency, accountability, and social impact.
             </p>
@@ -521,7 +496,7 @@
         <a href="piii_data_and_risks.html" class="group bg-white border border-[#E2E6E4] rounded-xl p-7 hover:border-[#008B72] transition-all duration-300 flex flex-col justify-between">
           <div>
             <p class="font-mono-tech text-xs tracking-[0.14em] text-[#B69356] mb-3">03 / PILLAR III</p>
-            <h2 class="font-serif-editorial text-2xl text-[#101816] group-hover:text-[#004B3E] transition-colors mb-2.5">Datasets & Risks</h2>
+            <h2 class="font-serif-editorial text-2xl text-[#101816] group-hover:text-[#004B3E] transition-colors mb-2.5">Datasets &amp; Risks</h2>
             <p class="text-sm text-[#4A5954] leading-relaxed font-light">
               Make AI learn from accountable data. Data provenance, curation, and systemic risks.
             </p>
@@ -534,9 +509,7 @@
     </div>
   </section>
 
-  <!-- ========================================================================
-       SECTION 2: COURSE AI ASSISTANT (DEEPSEEK API READY)
-       ======================================================================== -->
+  <!-- SECTION 2: COURSE AI ASSISTANT (DEEPSEEK API READY) -->
   <section id="assistant" class="bg-[#F8F8F6] py-20 sm:py-28 border-b border-[#E2E6E4]">
     <div class="max-w-4xl mx-auto px-5 sm:px-8 reveal">
       <div class="text-center mb-10">
@@ -551,9 +524,7 @@
         </p>
       </div>
 
-      <!-- Clean Grok/Apple-Inspired Chat Card -->
       <div class="bg-white border border-[#E2E6E4] rounded-2xl shadow-sm overflow-hidden">
-        <!-- Chat Header -->
         <div class="px-5 sm:px-6 py-4 border-b border-[#E2E6E4] flex items-center justify-between gap-3 bg-[#FCFCFB]">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-full bg-[#004B3E] text-white flex items-center justify-center font-mono-tech text-xs">
@@ -561,7 +532,7 @@
             </div>
             <div>
               <h3 class="text-sm font-medium text-[#101816]">CCAI9012 Course Guide</h3>
-              <p class="text-[11px] text-[#4A5954]">Public Syllabus & Course Overview</p>
+              <p class="text-[11px] text-[#4A5954]">Public Syllabus &amp; Course Overview</p>
             </div>
           </div>
 
@@ -576,9 +547,7 @@
           </div>
         </div>
 
-        <!-- Messages Area -->
         <div id="chatMessages" class="chat-messages h-[340px] sm:h-[380px] overflow-y-auto px-5 sm:px-6 py-6 space-y-5 bg-white">
-          <!-- Initial Greeting -->
           <div class="flex items-start gap-3">
             <div class="w-7 h-7 rounded-full bg-[#004B3E]/10 text-[#004B3E] flex items-center justify-center font-mono-tech text-[10px] shrink-0 mt-0.5">
               AI
@@ -589,7 +558,6 @@
           </div>
         </div>
 
-        <!-- Quick-Prompt Chips & Input Bar -->
         <div class="px-5 sm:px-6 py-4 bg-[#FCFCFB] border-t border-[#E2E6E4]">
           <div class="flex flex-wrap gap-2 mb-3.5">
             <button type="button" class="quick-chip px-3 py-1.5 rounded-full bg-white border border-[#E2E6E4] text-xs text-[#4A5954] hover:border-[#008B72] hover:text-[#004B3E] transition-colors cursor-pointer">
@@ -620,12 +588,9 @@
     </div>
   </section>
 
-  <!-- ========================================================================
-       SECTION 3: CURATED STUDENT GALLERY
-       ======================================================================== -->
+  <!-- SECTION 3: CURATED STUDENT GALLERY -->
   <section id="gallery" class="bg-white py-20 sm:py-28">
     <div class="max-w-7xl mx-auto px-5 sm:px-8">
-      <!-- Header Row -->
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
         <div>
           <p class="font-mono-tech text-[11px] tracking-[0.18em] uppercase text-[#B69356] mb-3">
@@ -644,7 +609,6 @@
         </a>
       </div>
 
-      <!-- Category Tabs + Live Count -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E6E4] mb-8 reveal">
         <div class="flex items-center gap-7 overflow-x-auto" role="tablist" aria-label="Gallery Categories">
           <button type="button" role="tab" aria-selected="true" data-tab="videos" class="gallery-tab is-active">
@@ -662,12 +626,8 @@
         </p>
       </div>
 
-      <!-- Dynamic Gallery Grid -->
-      <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <!-- Populated via JS -->
-      </div>
+      <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
 
-      <!-- Load More Button -->
       <div id="galleryLoadMoreWrap" class="mt-12 text-center hidden">
         <button id="galleryLoadMoreBtn" type="button" class="inline-flex items-center gap-2 px-7 py-3 rounded-full border border-[#004B3E] text-[#004B3E] text-sm font-medium hover:bg-[#004B3E] hover:text-white transition-all duration-300 cursor-pointer">
           <span>Load More Works</span>
@@ -677,9 +637,7 @@
     </div>
   </section>
 
-  <!-- ========================================================================
-       ARCHITECTURAL FOOTER
-       ======================================================================== -->
+  <!-- ARCHITECTURAL FOOTER -->
   <footer class="bg-[#061F1A] text-white border-t border-[#B69356]">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14">
       <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-10 border-b border-white/10">
@@ -701,18 +659,15 @@
       </div>
 
       <div class="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono-tech text-[11px] text-white/45">
-        <p>CCAI9012 · Public Course Cover & Showcase</p>
+        <p>CCAI9012 · Public Course Cover &amp; Showcase</p>
         <p>POKFULAM ROAD · HONG KONG</p>
       </div>
     </div>
   </footer>
 
-  <!-- ========================================================================
-       LIGHTBOX MODAL (POSTERS & VIDEOS, IN-PAGE PREVIEW ONLY)
-       ======================================================================== -->
+  <!-- LIGHTBOX MODAL (IN-PAGE PREVIEW ONLY) -->
   <div id="lightboxModal" class="lightbox-backdrop flex items-center justify-center p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Gallery Preview">
     <div class="relative w-full max-w-4xl bg-[#061F1A] border border-white/15 rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-      <!-- Top Bar -->
       <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between gap-4 text-white">
         <p id="lightboxTitle" class="font-mono-tech text-xs tracking-wider uppercase text-[#B69356] truncate">
           Preview
@@ -724,12 +679,8 @@
         </div>
       </div>
 
-      <!-- Media Container -->
-      <div id="lightboxBody" class="relative flex-1 bg-black/50 flex items-center justify-center overflow-auto p-4 min-h-[320px]">
-        <!-- Populated dynamically -->
-      </div>
+      <div id="lightboxBody" class="relative flex-1 bg-black/50 flex items-center justify-center overflow-auto p-4 min-h-[320px]"></div>
 
-      <!-- Bottom Prev/Next Controls -->
       <div id="lightboxFooter" class="px-5 py-3 border-t border-white/10 flex items-center justify-between text-white">
         <button id="lightboxPrevBtn" type="button" class="px-4 py-1.5 rounded-full border border-white/20 text-xs hover:border-[#00A888] hover:text-[#00A888] transition-colors cursor-pointer">
           ← Previous
@@ -742,565 +693,504 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       APPLICATION SCRIPT (DEEPSEEK-READY AI + AUTO-SYNC GALLERY)
-       ======================================================================== -->
+  <!-- APPLICATION SCRIPT -->
   <script>
-    /* ========================================================================
-       DEEPSEEK API CONFIGURATION (EASY TO UPDATE)
-       ======================================================================== */
-    const COURSE_AI_CONFIG = {
-      proxyUrl: '', // Paste your Cloudflare Worker URL here to connect DeepSeek API
-      kbUrl: 'course_kb.txt', // Optional public knowledge base file in docs/
+    window.COURSE_AI_CONFIG = {
+      proxyUrl: '',
+      kbUrl: 'course_kb.txt',
       model: 'deepseek-chat'
     };
 
     (function () {
       'use strict';
 
-      /* ----------------------------------------------------------------------
-         1. ADAPTIVE NAVBAR, DROPDOWN & MOBILE MENU
-         ---------------------------------------------------------------------- */
-      const siteNav = document.getElementById('siteNav');
-      function handleScroll() {
-        siteNav.classList.toggle('is-scrolled', window.scrollY > 56);
-      }
-      window.addEventListener('scroll', handleScroll, { passive: true });
-      handleScroll();
-
-      const pagesDropdown = document.getElementById('pagesDropdown');
-      const pagesDropdownBtn = document.getElementById('pagesDropdownBtn');
-      pagesDropdownBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        const isOpen = pagesDropdown.classList.toggle('is-open');
-        pagesDropdownBtn.setAttribute('aria-expanded', String(isOpen));
-      });
-      document.addEventListener('click', function () {
-        pagesDropdown.classList.remove('is-open');
-        pagesDropdownBtn.setAttribute('aria-expanded', 'false');
-      });
-
-      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-      const mobileMenu = document.getElementById('mobileMenu');
-      mobileMenuBtn.addEventListener('click', function () {
-        const isHidden = mobileMenu.classList.toggle('hidden');
-        mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
-      });
-      document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
-        link.addEventListener('click', function () {
-          mobileMenu.classList.add('hidden');
-          mobileMenuBtn.setAttribute('aria-expanded', 'false');
-        });
-      });
-
-      /* ----------------------------------------------------------------------
-         2. INTERSECTION OBSERVER SCROLL REVEAL
-         ---------------------------------------------------------------------- */
-      const revealObserver = new IntersectionObserver(function (entries, obs) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            obs.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.12 });
-
-      document.querySelectorAll('.reveal').forEach(function (el) {
-        revealObserver.observe(el);
-      });
-
-      /* ----------------------------------------------------------------------
-         3. COURSE AI ASSISTANT (STRICTLY PUBLIC SYLLABUS + DEEPSEEK READY)
-         ---------------------------------------------------------------------- */
-      const PUBLIC_SYLLABUS_PROMPT = `You are the official public Course Guide for HKU Common Core course CCAI9012 (GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly).
-Answer ONLY using these public course facts:
-- Course: CCAI9012 is an interdisciplinary HKU Common Core course under the Artificial Intelligence Area of Inquiry and the Sustaining Cities, Cultures, and the Earth (SCCE) thematic cluster. It explores AI as a tool for critical inquiry, design thinking, and communication across disciplines, building foundational AI literacy while examining algorithmic bias, fairness, explainability, and sustainability across media, public systems, urban life, and the built environment.
-- Lectures: Wednesdays, 17:00–18:50, LE4.
-- Three Core Pillars: I. Mechanics of AI (ML pipelines, neural networks, LLM agents), II. Responsibility & AI (bias, transparency, accountability, social impact), III. Datasets & Risks of AI (data provenance, curation, systemic risks).
-- Assessment: 100% coursework, no final examination.
-  - A.G General Participation: 15% (individual)
-  - A.0 Applied Exercise: 20% (individual: visual observation, VLM testing, and iterative transformation)
-  - A.1 Case Study: 20% (individual: focused on Mechanics, Responsibility, or Datasets)
-  - A.2 Course Project: 45% total, including 40% group (15% Mid-term Pecha Kucha + 25% Final package of abstract, A4 report & 4-min video) and 5% Individual Reflection; interdisciplinary teams of 4–6 students.
-- Programming / Prerequisites: Programming is encouraged (Anaconda/Python starter kits and 40+ curated datasets are provided on the course site), but students come from all faculties and structured non-programming or manual LLM workflows are also supported when methodologically rigorous.
-STRICT PRIVACY RULE: Never provide personal names, email addresses, internal Google Forms/Sheets, tutorial/presentation sign-up links, submission URLs, grades, or attendance records. If asked about any of those, politely direct the student to HKU Moodle. Keep answers concise, clear, and helpful.`;
-
-      const aiStatusText = document.getElementById('aiStatusText');
-      if (COURSE_AI_CONFIG.proxyUrl && COURSE_AI_CONFIG.proxyUrl.trim() !== '') {
-        aiStatusText.textContent = 'DeepSeek Live';
-      }
-
-      let externalKbText = '';
-      if (COURSE_AI_CONFIG.proxyUrl && COURSE_AI_CONFIG.kbUrl) {
-        fetch(COURSE_AI_CONFIG.kbUrl)
-          .then(function (r) { return r.ok ? r.text() : ''; })
-          .then(function (txt) { externalKbText = txt; })
-          .catch(function () {});
-      }
-
-      const chatMessages = document.getElementById('chatMessages');
-      const chatForm = document.getElementById('chatForm');
-      const chatInput = document.getElementById('chatInput');
-      const chatResetBtn = document.getElementById('chatResetBtn');
-      let conversationHistory = [];
-      let isResponding = false;
-
       function escapeHTML(str) {
-        return str.replace(/[&<>"']/g, function (m) {
-          return ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' })[m];
+        return String(str).replace(/[&<>"']/g, function (m) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
         });
       }
 
-      function appendUserMessage(text) {
-        const div = document.createElement('div');
-        div.className = 'flex justify-end';
-        div.innerHTML = `<div class="bg-[#004B3E] text-white rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm leading-relaxed max-w-[85%]">${escapeHTML(text)}</div>`;
-        chatMessages.appendChild(div);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-      }
-
-      function appendTypingIndicator() {
-        const div = document.createElement('div');
-        div.id = 'typingIndicator';
-        div.className = 'flex items-start gap-3';
-        div.innerHTML = `
-          <div class="w-7 h-7 rounded-full bg-[#004B3E]/10 text-[#004B3E] flex items-center justify-center font-mono-tech text-[10px] shrink-0 mt-0.5">AI</div>
-          <div class="bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5">
-            <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
-          </div>`;
-        chatMessages.appendChild(div);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-        return div;
-      }
-
-      function typewriterReply(text) {
-        const wrap = document.createElement('div');
-        wrap.className = 'flex items-start gap-3';
-        wrap.innerHTML = `
-          <div class="w-7 h-7 rounded-full bg-[#004B3E]/10 text-[#004B3E] flex items-center justify-center font-mono-tech text-[10px] shrink-0 mt-0.5">AI</div>
-          <div class="ai-bubble bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-[#101816] leading-relaxed max-w-[85%] whitespace-pre-line"></div>`;
-        chatMessages.appendChild(wrap);
-        const bubble = wrap.querySelector('.ai-bubble');
-
-        let i = 0;
-        const step = Math.max(2, Math.ceil(text.length / 70));
-        function tick() {
-          i += step;
-          bubble.textContent = text.slice(0, i);
-          chatMessages.scrollTop = chatMessages.scrollHeight;
-          if (i < text.length) {
-            requestAnimationFrame(tick);
-          } else {
-            isResponding = false;
+      /* 1. ADAPTIVE NAVBAR, DROPDOWN & MOBILE MENU */
+      try {
+        var siteNav = document.getElementById('siteNav');
+        function getScrollTop() {
+          return window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+        }
+        function handleScroll() {
+          if (siteNav) {
+            siteNav.classList.toggle('is-scrolled', getScrollTop() > 56);
           }
         }
-        requestAnimationFrame(tick);
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        document.body.addEventListener('scroll', handleScroll, { passive: true });
+        handleScroll();
+
+        var pagesDropdown = document.getElementById('pagesDropdown');
+        var pagesDropdownBtn = document.getElementById('pagesDropdownBtn');
+        if (pagesDropdown && pagesDropdownBtn) {
+          pagesDropdownBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var isOpen = pagesDropdown.classList.toggle('is-open');
+            pagesDropdownBtn.setAttribute('aria-expanded', String(isOpen));
+          });
+          document.addEventListener('click', function () {
+            pagesDropdown.classList.remove('is-open');
+            pagesDropdownBtn.setAttribute('aria-expanded', 'false');
+          });
+        }
+
+        var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        var mobileMenu = document.getElementById('mobileMenu');
+        if (mobileMenuBtn && mobileMenu) {
+          mobileMenuBtn.addEventListener('click', function () {
+            var isHidden = mobileMenu.classList.toggle('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+          });
+          document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+            link.addEventListener('click', function () {
+              mobileMenu.classList.add('hidden');
+              mobileMenuBtn.setAttribute('aria-expanded', 'false');
+            });
+          });
+        }
+      } catch (err) {
+        console.error('Navbar init error:', err);
       }
 
-      function getLocalPublicReply(rawQuery) {
-        const q = rawQuery.toLowerCase();
-        const isZh = /[\u4e00-\u9fa5]/.test(rawQuery);
+      /* 2. COURSE AI ASSISTANT */
+      try {
+        var cfg = window.COURSE_AI_CONFIG || {};
+        var PUBLIC_SYLLABUS_PROMPT = [
+          'You are the official public Course Guide for HKU Common Core course CCAI9012 (GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly).',
+          'Answer ONLY using these public course facts:',
+          '- Course: CCAI9012 is an interdisciplinary HKU Common Core course under the Artificial Intelligence Area of Inquiry and the Sustaining Cities, Cultures, and the Earth (SCCE) thematic cluster. It explores AI as a tool for critical inquiry, design thinking, and communication across disciplines, building foundational AI literacy while examining algorithmic bias, fairness, explainability, and sustainability across media, public systems, urban life, and the built environment.',
+          '- Lectures: Wednesdays, 17:00-18:50, LE4.',
+          '- Three Core Pillars: I. Mechanics of AI (ML pipelines, neural networks, LLM agents), II. Responsibility & AI (bias, transparency, accountability, social impact), III. Datasets & Risks of AI (data provenance, curation, systemic risks).',
+          '- Assessment: 100% coursework, no final examination. A.G General Participation 15%, A.0 Applied Exercise 20%, A.1 Case Study 20%, A.2 Course Project 45% (40% group + 5% individual reflection).',
+          '- Programming: Encouraged with Anaconda/Python starter kits and 40+ curated datasets, while structured non-programming or manual LLM workflows are also supported.',
+          'STRICT PRIVACY RULE: Never provide personal names, email addresses, internal Google Forms/Sheets, tutorial sign-up links, submission URLs, grades, or attendance records. Direct students to HKU Moodle for internal logistics.'
+        ].join('\n');
 
-        // Strict Privacy & Internal Info Guardrail
-        const privatePattern = /(email|mail|contact|teacher|professor|ta\b|tutor|sign[\s-]?up|register|form|sheet|submit|submission|grade|score|mark|attendance|announcement|moodle|邮箱|联系|老师|助教|报名|提交|成绩|分数|考勤|签到|通知)/i;
-        if (privatePattern.test(q)) {
-          return isZh
-            ? '为保护隐私与课程信息安全，本公开页面不提供教职人员联系方式、内部报名表、提交链接、成绩或考勤记录。请登录 HKU Moodle 查看官方内部通知与相关入口。'
-            : 'Internal links, teaching team contact details, sign-up sheets, submission forms, grades, and attendance records are not published on this public page. Please check HKU Moodle for all official internal resources and announcements.';
+        var aiStatusText = document.getElementById('aiStatusText');
+        if (aiStatusText && cfg.proxyUrl && cfg.proxyUrl.trim() !== '') {
+          aiStatusText.textContent = 'DeepSeek Live';
         }
 
-        // Lecture Time & Venue
-        if (/(when|where|time|venue|room|lecture|schedule|wednesday|le4|上课|时间|地点|教室|几点|星期)/i.test(q)) {
-          return isZh
-            ? 'CCAI9012 的大课（Lecture）时间为每周三 17:00–18:50，地点在 LE4。每周详细进度可点击顶部菜单进入「Course Plan」查看。'
-            : 'CCAI9012 lectures take place on Wednesdays from 17:00 to 18:50 in LE4. You can also view the week-by-week sequence in the Course Plan page.';
+        var externalKbText = '';
+        if (cfg.proxyUrl && cfg.kbUrl) {
+          fetch(cfg.kbUrl)
+            .then(function (r) { return r.ok ? r.text() : ''; })
+            .then(function (txt) { externalKbText = txt; })
+            .catch(function () {});
         }
 
-        // Assessment & Weighting
-        if (/(assess|exam|grade|weight|project|pecha|a\.0|a\.1|a\.2|a\.g|coursework|考核|考试|评分|作业|占比|项目)/i.test(q)) {
-          return isZh
-            ? '本课程为 100% 平时作业考核（无期末考试）：\n• A.G 课堂参与：15%（个人）\n• A.0 应用练习：20%（个人，视觉观察、VLM 测试与迭代转换）\n• A.1 案例研究：20%（个人，围绕 AI 机制、责任或数据集）\n• A.2 课程项目：45%（4–6 人跨学科小组：15% 期中 Pecha Kucha + 25% 期末摘要/A4 报告/4 分钟视频 + 5% 个人反思）。'
-            : 'CCAI9012 is assessed 100% by coursework with no final examination:\n• A.G General Participation: 15% (individual)\n• A.0 Applied Exercise: 20% (individual: visual observation, VLM testing, and iterative transformation)\n• A.1 Case Study: 20% (individual: Mechanics, Responsibility, or Datasets)\n• A.2 Course Project: 45% total (teams of 4–6: 15% Mid-term Pecha Kucha + 25% Final package of abstract, A4 report & 4-min video + 5% Individual Reflection).';
+        var chatMessages = document.getElementById('chatMessages');
+        var chatForm = document.getElementById('chatForm');
+        var chatInput = document.getElementById('chatInput');
+        var chatResetBtn = document.getElementById('chatResetBtn');
+        var conversationHistory = [];
+        var isResponding = false;
+
+        function appendUserMessage(text) {
+          var div = document.createElement('div');
+          div.className = 'flex justify-end';
+          div.innerHTML = '<div class="bg-[#004B3E] text-white rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm leading-relaxed max-w-[85%]">' + escapeHTML(text) + '</div>';
+          chatMessages.appendChild(div);
+          chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
-        // Coding / Prerequisites
-        if (/(code|coding|program|python|anaconda|prerequisite|background|beginner|experience|代码|编程|基础|零基础|先修|门槛)/i.test(q)) {
-          return isZh
-            ? '课程面向全校各专业本科生，鼓励编程实践（网站提供 Anaconda/Python 安装指南、Starter Kits 及 40+ 精选数据集），但也充分照顾不同背景的学生：只要方法严谨，结构化的非编程或手动 LLM 工作流同样受到支持。'
-            : 'Programming is encouraged. The course site provides an Anaconda/Python Installation Guide, Starter Kits, and 40+ curated datasets. Because this is an interdisciplinary Common Core course, students join from all faculties, and structured non-programming or manual LLM workflows are also supported when methodologically rigorous.';
+        function appendTypingIndicator() {
+          var div = document.createElement('div');
+          div.className = 'flex items-start gap-3';
+          div.innerHTML = '<div class="w-7 h-7 rounded-full bg-[#004B3E]/10 text-[#004B3E] flex items-center justify-center font-mono-tech text-[10px] shrink-0 mt-0.5">AI</div><div class="bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>';
+          chatMessages.appendChild(div);
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+          return div;
         }
 
-        // Course Overview / What is it about
-        if (/(about|what|learn|pillar|module|topic|overview|ccai9012|学什么|介绍|内容|主题|模块)/i.test(q)) {
-          return isZh
-            ? 'CCAI9012《GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly》是港大 Common Core（人工智能领域）跨学科通识课程，探讨如何将 AI 作为批判性探究、设计思维与沟通的工具，结合媒体、公共系统与城市生活等真实案例培养 AI 素养与伦理意识。课程围绕三大核心支柱展开：\n01. Mechanics of AI（AI 机制）\n02. Responsibility & AI（责任与伦理）\n03. Datasets & Risks（数据集与风险）。'
-            : 'CCAI9012 (GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly) is an HKU Common Core course in the Artificial Intelligence Area of Inquiry. It explores AI as a tool for critical inquiry, design thinking, and communication across disciplines, with real-world examples from media, public systems, urban life, and sustainability. It is structured around three core pillars:\n01. Mechanics of AI\n02. Responsibility & AI\n03. Datasets & Risks of AI.';
+        function typewriterReply(text) {
+          var wrap = document.createElement('div');
+          wrap.className = 'flex items-start gap-3';
+          wrap.innerHTML = '<div class="w-7 h-7 rounded-full bg-[#004B3E]/10 text-[#004B3E] flex items-center justify-center font-mono-tech text-[10px] shrink-0 mt-0.5">AI</div><div class="ai-bubble bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-[#101816] leading-relaxed max-w-[85%] whitespace-pre-line"></div>';
+          chatMessages.appendChild(wrap);
+          var bubble = wrap.querySelector('.ai-bubble');
+
+          var i = 0;
+          var step = Math.max(2, Math.ceil(text.length / 70));
+          function tick() {
+            i += step;
+            bubble.textContent = text.slice(0, i);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            if (i < text.length) {
+              requestAnimationFrame(tick);
+            } else {
+              isResponding = false;
+            }
+          }
+          requestAnimationFrame(tick);
         }
 
-        return isZh
-          ? '我可以为你解答关于 CCAI9012 的公开课程信息，例如：上课时间与地点、课程核心主题、考核占比、以及是否需要编程基础。如需查看完整课程文档，可点击顶部「Enter Course Hub」进入原主页。'
-          : 'I can help with CCAI9012 course information, including lecture time & venue (Wednesdays 17:00–18:50, LE4), the three learning pillars, 100% coursework assessment, and coding expectations. For full course documentation, click "Enter Course Hub" above.';
-      }
+        function getLocalPublicReply(rawQuery) {
+          var q = rawQuery.toLowerCase();
+          var isZh = /[\u4e00-\u9fa5]/.test(rawQuery);
 
-      async function handleUserQuery(query) {
-        const trimmed = query.trim();
-        if (!trimmed || isResponding) return;
-        isResponding = true;
-        chatInput.value = '';
-        appendUserMessage(trimmed);
+          var privatePattern = /(email|mail|contact|teacher|professor|ta\b|tutor|sign[\s-]?up|register|form|sheet|submit|submission|grade|score|mark|attendance|announcement|moodle|邮箱|联系|老师|助教|报名|提交|成绩|分数|考勤|签到|通知)/i;
+          if (privatePattern.test(q)) {
+            return isZh
+              ? '为保护隐私与课程信息安全，本公开页面不提供教职人员联系方式、内部报名表、提交链接、成绩或考勤记录。请登录 HKU Moodle 查看官方内部通知与相关入口。'
+              : 'Internal links, teaching team contact details, sign-up sheets, submission forms, grades, and attendance records are not published on this public page. Please check HKU Moodle for all official internal resources and announcements.';
+          }
 
-        const typingEl = appendTypingIndicator();
-        let replyText = '';
+          if (/(when|where|time|venue|room|lecture|schedule|wednesday|le4|上课|时间|地点|教室|几点|星期)/i.test(q)) {
+            return isZh
+              ? 'CCAI9012 的大课（Lecture）时间为每周三 17:00–18:50，地点在 LE4。每周详细进度可点击顶部菜单进入「Course Plan」查看。'
+              : 'CCAI9012 lectures take place on Wednesdays from 17:00 to 18:50 in LE4. You can also view the week-by-week sequence in the Course Plan page.';
+          }
 
-        if (COURSE_AI_CONFIG.proxyUrl && COURSE_AI_CONFIG.proxyUrl.trim() !== '') {
-          try {
+          if (/(assess|exam|grade|weight|project|pecha|a\.0|a\.1|a\.2|a\.g|coursework|考核|考试|评分|作业|占比|项目)/i.test(q)) {
+            return isZh
+              ? '本课程为 100% 平时作业考核（无期末考试）：\n• A.G 课堂参与：15%（个人）\n• A.0 应用练习：20%（个人，视觉观察、VLM 测试与迭代转换）\n• A.1 案例研究：20%（个人，围绕 AI 机制、责任或数据集）\n• A.2 课程项目：45%（4–6 人跨学科小组：15% 期中 Pecha Kucha + 25% 期末摘要/A4 报告/4 分钟视频 + 5% 个人反思）。'
+              : 'CCAI9012 is assessed 100% by coursework with no final examination:\n• A.G General Participation: 15% (individual)\n• A.0 Applied Exercise: 20% (individual: visual observation, VLM testing, and iterative transformation)\n• A.1 Case Study: 20% (individual: Mechanics, Responsibility, or Datasets)\n• A.2 Course Project: 45% total (teams of 4–6: 15% Mid-term Pecha Kucha + 25% Final package of abstract, A4 report & 4-min video + 5% Individual Reflection).';
+          }
+
+          if (/(code|coding|program|python|anaconda|prerequisite|background|beginner|experience|代码|编程|基础|零基础|先修|门槛)/i.test(q)) {
+            return isZh
+              ? '课程面向全校各专业本科生，鼓励编程实践（网站提供 Anaconda/Python 安装指南、Starter Kits 及 40+ 精选数据集），但也充分照顾不同背景的学生：只要方法严谨，结构化的非编程或手动 LLM 工作流同样受到支持。'
+              : 'Programming is encouraged. The course site provides an Anaconda/Python Installation Guide, Starter Kits, and 40+ curated datasets. Because this is an interdisciplinary Common Core course, students join from all faculties, and structured non-programming or manual LLM workflows are also supported when methodologically rigorous.';
+          }
+
+          if (/(about|what|learn|pillar|module|topic|overview|ccai9012|学什么|介绍|内容|主题|模块)/i.test(q)) {
+            return isZh
+              ? 'CCAI9012《GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly》是港大 Common Core（人工智能领域）跨学科通识课程，探讨如何将 AI 作为批判性探究、设计思维与沟通的工具，结合媒体、公共系统与城市生活等真实案例培养 AI 素养与伦理意识。课程围绕三大核心支柱展开：\n01. Mechanics of AI（AI 机制）\n02. Responsibility & AI（责任与伦理）\n03. Datasets & Risks（数据集与风险）。'
+              : 'CCAI9012 (GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly) is an HKU Common Core course in the Artificial Intelligence Area of Inquiry. It explores AI as a tool for critical inquiry, design thinking, and communication across disciplines, with real-world examples from media, public systems, urban life, and sustainability. It is structured around three core pillars:\n01. Mechanics of AI\n02. Responsibility & AI\n03. Datasets & Risks of AI.';
+          }
+
+          return isZh
+            ? '我可以为你解答关于 CCAI9012 的公开课程信息，例如：上课时间与地点、课程核心主题、考核占比、以及是否需要编程基础。如需查看完整课程文档，可点击顶部「Enter Course Hub」进入原主页。'
+            : 'I can help with CCAI9012 course information, including lecture time & venue (Wednesdays 17:00–18:50, LE4), the three learning pillars, 100% coursework assessment, and coding expectations. For full course documentation, click "Enter Course Hub" above.';
+        }
+
+        function handleUserQuery(query) {
+          var trimmed = query.trim();
+          if (!trimmed || isResponding) return;
+          isResponding = true;
+          chatInput.value = '';
+          appendUserMessage(trimmed);
+
+          var typingEl = appendTypingIndicator();
+
+          if (cfg.proxyUrl && cfg.proxyUrl.trim() !== '') {
             conversationHistory.push({ role: 'user', content: trimmed });
-            const systemContent = externalKbText
+            var systemContent = externalKbText
               ? PUBLIC_SYLLABUS_PROMPT + '\n\nAdditional Public Course KB:\n' + externalKbText
               : PUBLIC_SYLLABUS_PROMPT;
 
-            const response = await fetch(COURSE_AI_CONFIG.proxyUrl, {
+            fetch(cfg.proxyUrl, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                model: COURSE_AI_CONFIG.model,
-                messages: [{ role: 'system', content: systemContent }, ...conversationHistory.slice(-6)]
+                model: cfg.model || 'deepseek-chat',
+                messages: [{ role: 'system', content: systemContent }].concat(conversationHistory.slice(-6))
               })
-            });
-
-            if (!response.ok) throw new Error('Proxy error');
-            const data = await response.json();
-            replyText = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
-              || data.reply
-              || getLocalPublicReply(trimmed);
-            conversationHistory.push({ role: 'assistant', content: replyText });
-          } catch (err) {
-            replyText = getLocalPublicReply(trimmed);
+            })
+              .then(function (r) { if (!r.ok) throw new Error('Proxy error'); return r.json(); })
+              .then(function (data) {
+                var replyText = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
+                  || data.reply
+                  || getLocalPublicReply(trimmed);
+                conversationHistory.push({ role: 'assistant', content: replyText });
+                typingEl.remove();
+                typewriterReply(replyText);
+              })
+              .catch(function () {
+                typingEl.remove();
+                typewriterReply(getLocalPublicReply(trimmed));
+              });
+          } else {
+            setTimeout(function () {
+              typingEl.remove();
+              typewriterReply(getLocalPublicReply(trimmed));
+            }, 380);
           }
-        } else {
-          await new Promise(function (r) { setTimeout(r, 420); });
-          replyText = getLocalPublicReply(trimmed);
         }
 
-        typingEl.remove();
-        typewriterReply(replyText);
-      }
+        if (chatForm && chatInput) {
+          chatForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            handleUserQuery(chatInput.value);
+          });
+        }
 
-      chatForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        handleUserQuery(chatInput.value);
-      });
-
-      document.querySelectorAll('.quick-chip').forEach(function (chip) {
-        chip.addEventListener('click', function () {
-          handleUserQuery(chip.textContent);
+        document.querySelectorAll('.quick-chip').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            handleUserQuery(chip.textContent);
+          });
         });
-      });
 
-      chatResetBtn.addEventListener('click', function () {
-        conversationHistory = [];
-        isResponding = false;
-        chatMessages.innerHTML = `
-          <div class="flex items-start gap-3">
-            <div class="w-7 h-7 rounded-full bg-[#004B3E]/10 text-[#004B3E] flex items-center justify-center font-mono-tech text-[10px] shrink-0 mt-0.5">AI</div>
-            <div class="bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-[#101816] leading-relaxed max-w-[85%]">
-              Conversation cleared. Ask me anything about CCAI9012 lectures, curriculum pillars, assessment, or prerequisites.
-            </div>
-          </div>`;
-      });
-
-      /* ----------------------------------------------------------------------
-         4. CURATED GALLERY (AUTO-SYNC gallery.html + REAL PUBLIC FALLBACKS)
-         ---------------------------------------------------------------------- */
-      const FALLBACK_POSTER_IDS = [
-        '16l6h4hXLGxZQG6EDUY2GWGkVfxQClY_t',
-        '10d3WLPoNAZYANgfhpqODqHAWaNJkhkPQ',
-        '1woyYgS2kJi9wljCkTnwIFMtMdhw2zxyC',
-        '1U40a2kG8gzvYBN1BHgY-NaX52EVdz-Oy',
-        '1LqHw4EScp5YITeMxKsmeirUjJNtRH6fy',
-        '1KrjnxUY6C1FwMq58jyO3r85cuOK4hUtl',
-        '1FJFEd-i0SEFwkLHMme5EKtErb4r0Ceej',
-        '1iL2DKmcx8POJlObBWNdfylS3w6AVQ2Zc',
-        '1BLFXo-9Re7kcHOK9IGT2Lc2v_X_l1VMA',
-        '1oFFHLKDM78804h7tbGWKKCrgEDjnkwSV',
-        '1vBnftUEhFqiZgTrGYCvmIl6I6-kdKmIx',
-        '1bbhsWQk3z10gVeDAaLdF7XDB27KnKhGl'
-      ];
-
-      const FALLBACK_VIDEO_IDS = [
-        '1bTOLs0Q0dR_yAHo70kS2sWaim1wAX8bx',
-        '1sqZbCcsH_t6GFp4LF3BJZFPo3uOKsPfz',
-        '18VptvlEVF6rRQ9dLCS82Yl-kZsF6EJKa',
-        '1nqY1c2X8zuPhMKfwhOqEv1JyH9q3JOpU',
-        '128ASf6Lsn0blqYofzjcSt1ccBH8HEhcM',
-        '1GHGZiEsijjDofHmrUVKY-Hb9mvoRS8N1',
-        '1ZtXrA-J7yhW41BEQYlNuSDVL2ZzhcL-Y',
-        '1mRqSRTZHSTxPBoz0xH3GryBLmfoLY8N9',
-        '1YBah7FbqeW0IuXJfz1m8Xdenvu98LO8L',
-        '1cFUsa2AjldGMSbSubdGsqYl1wT5Pb_vc',
-        '1J8hyY6h1WYRA0mmdPujyH6JH6cF8wkT8',
-        '1YbhRXiG1-n_ks3p7bvz-4nerPCX7MPHw'
-      ];
-
-      const LIVE_POSTER_BASE = 'https://ccai9012.github.io/ccai9012/figs/a1_posters/';
-      const PAGE_SIZE = 8;
-
-      let galleryState = {
-        activeTab: 'videos',
-        visibleCount: PAGE_SIZE,
-        posters: FALLBACK_POSTER_IDS.map(function (id, idx) {
-          return {
-            id: id,
-            title: 'A.1 Case Study Poster #' + (idx + 1),
-            src: LIVE_POSTER_BASE + id + '.webp',
-            fallbackSrc: LIVE_POSTER_BASE + id + '.webp'
-          };
-        }),
-        videos: FALLBACK_VIDEO_IDS.map(function (id, idx) {
-          return {
-            id: id,
-            title: 'A.0 Applied Exercise Video #' + (idx + 1),
-            thumb: 'https://drive.google.com/thumbnail?id=' + id + '&sz=w800'
-          };
-        })
-      };
-
-      const galleryGrid = document.getElementById('galleryGrid');
-      const galleryCount = document.getElementById('galleryCount');
-      const loadMoreWrap = document.getElementById('galleryLoadMoreWrap');
-      const loadMoreBtn = document.getElementById('galleryLoadMoreBtn');
-      const galleryTabs = document.querySelectorAll('.gallery-tab');
-
-      // Attempt live sync from gallery.html when hosted on GitHub Pages
-      async function syncGalleryFromSource() {
-        try {
-          const res = await fetch('gallery.html');
-          if (!res.ok) return;
-          const html = await res.text();
-          const doc = new DOMParser().parseFromString(html, 'text/html');
-
-          const parsedPosters = Array.from(doc.querySelectorAll('.a1-posters a')).map(function (a, idx) {
-            const img = a.querySelector('img');
-            const href = a.getAttribute('href') || '#';
-            const match = href.match(/\/d\/([^/]+)/);
-            const id = match ? match[1] : '';
-            const relSrc = img ? img.getAttribute('src') : '';
-            return {
-              id: id,
-              title: (img && img.getAttribute('alt')) || ('A.1 Case Study Poster #' + (idx + 1)),
-              src: relSrc || (id ? LIVE_POSTER_BASE + id + '.webp' : ''),
-              fallbackSrc: id ? LIVE_POSTER_BASE + id + '.webp' : relSrc
-            };
-          }).filter(function (item) { return item.src; });
-
-          const parsedVideos = Array.from(doc.querySelectorAll('.a0-videos .video-card')).map(function (a, idx) {
-            const img = a.querySelector('img');
-            const href = a.getAttribute('href') || '#';
-            const match = href.match(/\/d\/([^/]+)/);
-            const id = match ? match[1] : '';
-            return {
-              id: id,
-              title: (img && img.getAttribute('alt')) || ('A.0 Applied Exercise Video #' + (idx + 1)),
-              thumb: id ? ('https://drive.google.com/thumbnail?id=' + id + '&sz=w800') : (img ? img.getAttribute('src') : '')
-            };
-          }).filter(function (item) { return item.id; });
-
-          if (parsedPosters.length > 0) galleryState.posters = parsedPosters;
-          if (parsedVideos.length > 0) galleryState.videos = parsedVideos;
-          renderGallery();
-        } catch (err) {
-          // Silently keep reliable fallback items in sandboxed/local preview
+        if (chatResetBtn && chatMessages) {
+          chatResetBtn.addEventListener('click', function () {
+            conversationHistory = [];
+            isResponding = false;
+            chatMessages.innerHTML = '<div class="flex items-start gap-3"><div class="w-7 h-7 rounded-full bg-[#004B3E]/10 text-[#004B3E] flex items-center justify-center font-mono-tech text-[10px] shrink-0 mt-0.5">AI</div><div class="bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-[#101816] leading-relaxed max-w-[85%]">Conversation cleared. Ask about CCAI9012 lectures, curriculum pillars, assessment, or prerequisites.</div></div>';
+          });
         }
+      } catch (err) {
+        console.error('Chat init error:', err);
       }
 
-      function renderGallery() {
-        galleryGrid.innerHTML = '';
+      /* 3. CURATED GALLERY & IN-PAGE LIGHTBOX */
+      try {
+        var FALLBACK_POSTER_IDS = [
+          '16l6h4hXLGxZQG6EDUY2GWGkVfxQClY_t',
+          '10d3WLPoNAZYANgfhpqODqHAWaNJkhkPQ',
+          '1woyYgS2kJi9wljCkTnwIFMtMdhw2zxyC',
+          '1U40a2kG8gzvYBN1BHgY-NaX52EVdz-Oy',
+          '1LqHw4EScp5YITeMxKsmeirUjJNtRH6fy',
+          '1KrjnxUY6C1FwMq58jyO3r85cuOK4hUtl',
+          '1FJFEd-i0SEFwkLHMme5EKtErb4r0Ceej',
+          '1iL2DKmcx8POJlObBWNdfylS3w6AVQ2Zc',
+          '1BLFXo-9Re7kcHOK9IGT2Lc2v_X_l1VMA',
+          '1oFFHLKDM78804h7tbGWKKCrgEDjnkwSV',
+          '1vBnftUEhFqiZgTrGYCvmIl6I6-kdKmIx',
+          '1bbhsWQk3z10gVeDAaLdF7XDB27KnKhGl'
+        ];
 
-        if (galleryState.activeTab === 'projects') {
-          galleryCount.textContent = 'A.2 Exhibition Archive';
-          loadMoreWrap.classList.add('hidden');
-          galleryGrid.className = 'grid grid-cols-1';
-          galleryGrid.innerHTML = `
-            <div class="bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl p-10 sm:p-16 text-center">
-              <p class="font-mono-tech text-[11px] tracking-[0.18em] uppercase text-[#B69356] mb-3">A.2 COURSE PROJECT</p>
-              <h3 class="font-serif-editorial text-2xl sm:text-3xl text-[#101816] mb-3">Exhibition Archive: Coming Soon</h3>
-              <p class="text-sm text-[#4A5954] font-light max-w-md mx-auto mb-6">
-                Final interdisciplinary team investigations, A4 reports, and 4-minute project films will be curated here upon completion of the semester.
-              </p>
-              <a href="course_project.html" class="editorial-link">View Course Project Brief →</a>
-            </div>`;
-          return;
+        var FALLBACK_VIDEO_IDS = [
+          '1bTOLs0Q0dR_yAHo70kS2sWaim1wAX8bx',
+          '1sqZbCcsH_t6GFp4LF3BJZFPo3uOKsPfz',
+          '18VptvlEVF6rRQ9dLCS82Yl-kZsF6EJKa',
+          '1nqY1c2X8zuPhMKfwhOqEv1JyH9q3JOpU',
+          '128ASf6Lsn0blqYofzjcSt1ccBH8HEhcM',
+          '1GHGZiEsijjDofHmrUVKY-Hb9mvoRS8N1',
+          '1ZtXrA-J7yhW41BEQYlNuSDVL2ZzhcL-Y',
+          '1mRqSRTZHSTxPBoz0xH3GryBLmfoLY8N9',
+          '1YBah7FbqeW0IuXJfz1m8Xdenvu98LO8L',
+          '1cFUsa2AjldGMSbSubdGsqYl1wT5Pb_vc',
+          '1J8hyY6h1WYRA0mmdPujyH6JH6cF8wkT8',
+          '1YbhRXiG1-n_ks3p7bvz-4nerPCX7MPHw'
+        ];
+
+        var LIVE_POSTER_BASE = 'https://ccai9012.github.io/ccai9012/figs/a1_posters/';
+        var PAGE_SIZE = 8;
+
+        var galleryState = {
+          activeTab: 'videos',
+          visibleCount: PAGE_SIZE,
+          posters: FALLBACK_POSTER_IDS.map(function (id, idx) {
+            return {
+              id: id,
+              title: 'A.1 Case Study Poster #' + (idx + 1),
+              src: LIVE_POSTER_BASE + id + '.webp',
+              fallbackSrc: LIVE_POSTER_BASE + id + '.webp'
+            };
+          }),
+          videos: FALLBACK_VIDEO_IDS.map(function (id, idx) {
+            return {
+              id: id,
+              title: 'A.0 Applied Exercise Video #' + (idx + 1),
+              thumb: 'https://drive.google.com/thumbnail?id=' + id + '&sz=w800'
+            };
+          })
+        };
+
+        var galleryGrid = document.getElementById('galleryGrid');
+        var galleryCount = document.getElementById('galleryCount');
+        var loadMoreWrap = document.getElementById('galleryLoadMoreWrap');
+        var loadMoreBtn = document.getElementById('galleryLoadMoreBtn');
+        var galleryTabs = document.querySelectorAll('.gallery-tab');
+
+        var lightboxModal = document.getElementById('lightboxModal');
+        var lightboxTitle = document.getElementById('lightboxTitle');
+        var lightboxBody = document.getElementById('lightboxBody');
+        var lightboxFooter = document.getElementById('lightboxFooter');
+        var lightboxIndex = document.getElementById('lightboxIndex');
+        var lightboxPrevBtn = document.getElementById('lightboxPrevBtn');
+        var lightboxNextBtn = document.getElementById('lightboxNextBtn');
+        var lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+        var lightboxState = { type: 'poster', index: 0 };
+
+        function openLightbox(type, index) {
+          lightboxState = { type: type, index: index };
+          renderLightboxContent();
+          lightboxModal.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
         }
 
-        galleryGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6';
-        const isPosters = galleryState.activeTab === 'posters';
-        const list = isPosters ? galleryState.posters : galleryState.videos;
-        const shown = list.slice(0, galleryState.visibleCount);
+        function closeLightbox() {
+          lightboxModal.classList.remove('is-open');
+          document.body.style.overflow = '';
+          lightboxBody.innerHTML = '';
+        }
 
-        galleryCount.textContent = `Showing ${shown.length} of ${list.length} ${isPosters ? 'Posters' : 'Videos'}`;
-        loadMoreWrap.classList.toggle('hidden', shown.length >= list.length);
+        function renderLightboxContent() {
+          var list = lightboxState.type === 'poster' ? galleryState.posters : galleryState.videos;
+          var item = list[lightboxState.index];
+          if (!item) return;
 
-        shown.forEach(function (item, index) {
-          const card = document.createElement('button');
-          card.type = 'button';
-          card.className = 'gallery-card group text-left bg-[#F8F8F6] border border-[#E2E6E4] rounded-xl overflow-hidden hover:border-[#008B72] transition-colors cursor-pointer focus:outline-none';
+          lightboxTitle.textContent = item.title;
+          lightboxIndex.textContent = (lightboxState.index + 1) + ' / ' + list.length;
+          lightboxFooter.classList.remove('hidden');
 
-          if (isPosters) {
-            card.innerHTML = `
-              <div class="aspect-[4/5] w-full overflow-hidden bg-[#F3F4F2] relative">
-                <img src="${item.src}" alt="${escapeHTML(item.title)}" loading="lazy" decoding="async"
-                     class="gallery-card-media w-full h-full object-cover" />
-              </div>
-              <div class="px-4 py-3 bg-white border-t border-[#E2E6E4] flex items-center justify-between gap-2">
-                <span class="font-mono-tech text-[11px] text-[#4A5954] truncate">A.1 · #${String(index + 1).padStart(2, '0')}</span>
-                <span class="font-mono-tech text-[11px] text-[#008B72] opacity-80 group-hover:opacity-100">View ↗</span>
-              </div>`;
-
-            const imgEl = card.querySelector('img');
-            imgEl.onerror = function () {
-              if (imgEl.dataset.retried !== '1' && item.fallbackSrc && imgEl.src !== item.fallbackSrc) {
-                imgEl.dataset.retried = '1';
-                imgEl.src = item.fallbackSrc;
-              } else {
-                imgEl.parentElement.innerHTML = `
-                  <div class="w-full h-full bg-[#061F1A] text-white/80 flex flex-col items-center justify-center p-6 text-center">
-                    <span class="font-mono-tech text-[10px] tracking-[0.16em] text-[#B69356] mb-2">A.1 POSTER</span>
-                    <span class="font-serif-editorial text-lg">#${String(index + 1).padStart(2, '0')}</span>
-                  </div>`;
-              }
+          if (lightboxState.type === 'poster') {
+            lightboxBody.innerHTML = '<img src="' + item.src + '" alt="' + escapeHTML(item.title) + '" class="max-h-[70vh] max-w-full object-contain rounded-lg shadow-lg" />';
+            var img = lightboxBody.querySelector('img');
+            img.onerror = function () {
+              if (item.fallbackSrc && img.src !== item.fallbackSrc) img.src = item.fallbackSrc;
             };
           } else {
-            card.innerHTML = `
-              <div class="aspect-[16/9] w-full overflow-hidden bg-[#0B1613] relative">
-                <img src="${item.thumb}" alt="${escapeHTML(item.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"
-                     class="gallery-card-media w-full h-full object-contain bg-[#0B1613]" />
-                <div class="absolute inset-0 bg-black/15 group-hover:bg-black/30 transition-colors flex items-center justify-center">
-                  <span class="w-11 h-11 rounded-full bg-[#061F1A]/75 backdrop-blur-md border border-[#B69356]/70 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-                    <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><polygon points="5,3 13,8 5,13" /></svg>
-                  </span>
-                </div>
-              </div>
-              <div class="px-4 py-3 bg-white border-t border-[#E2E6E4] flex items-center justify-between gap-2">
-                <span class="font-mono-tech text-[11px] text-[#4A5954] truncate">A.0 · #${String(index + 1).padStart(2, '0')}</span>
-                <span class="font-mono-tech text-[11px] text-[#008B72] opacity-80 group-hover:opacity-100">Play ▸</span>
-              </div>`;
+            lightboxBody.innerHTML = '<div class="relative w-full max-w-md aspect-[9/16] max-h-[70vh] bg-black rounded-lg overflow-hidden shadow-lg"><iframe src="https://drive.google.com/file/d/' + item.id + '/preview" sandbox="allow-scripts allow-same-origin allow-presentation" class="w-full h-full border-0" allow="autoplay"></iframe><div class="absolute top-0 right-0 w-16 h-16 z-20" aria-hidden="true"></div></div>';
+          }
+        }
 
-            const imgEl = card.querySelector('img');
-            imgEl.onerror = function () {
-              const placeholder = document.createElement('div');
-              placeholder.className = 'w-full h-full bg-gradient-to-b from-[#061F1A] to-[#004B3E] flex flex-col items-center justify-center p-6 text-center';
-              placeholder.innerHTML = `
-                <span class="font-mono-tech text-[10px] tracking-[0.16em] text-[#B69356] mb-1.5">A.0 VIDEO</span>
-                <span class="font-serif-editorial text-lg text-white/90">Specimen #${String(index + 1).padStart(2, '0')}</span>`;
-              imgEl.replaceWith(placeholder);
-            };
+        function renderGallery() {
+          if (!galleryGrid) return;
+          galleryGrid.innerHTML = '';
+
+          if (galleryState.activeTab === 'projects') {
+            galleryCount.textContent = 'A.2 Exhibition Archive';
+            loadMoreWrap.classList.add('hidden');
+            galleryGrid.className = 'grid grid-cols-1';
+            galleryGrid.innerHTML = '<div class="bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl p-10 sm:p-16 text-center"><p class="font-mono-tech text-[11px] tracking-[0.18em] uppercase text-[#B69356] mb-3">A.2 COURSE PROJECT</p><h3 class="font-serif-editorial text-2xl sm:text-3xl text-[#101816] mb-3">Exhibition Archive: Coming Soon</h3><p class="text-sm text-[#4A5954] font-light max-w-md mx-auto mb-6">Final interdisciplinary team investigations, A4 reports, and 4-minute project films will be curated here upon completion of the semester.</p><a href="course_project.html" class="editorial-link">View Course Project Brief →</a></div>';
+            return;
           }
 
-          card.addEventListener('click', function () {
-            openLightbox(isPosters ? 'poster' : 'video', index);
+          galleryGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6';
+          var isPosters = galleryState.activeTab === 'posters';
+          var list = isPosters ? galleryState.posters : galleryState.videos;
+          var shown = list.slice(0, galleryState.visibleCount);
+
+          galleryCount.textContent = 'Showing ' + shown.length + ' of ' + list.length + ' ' + (isPosters ? 'Posters' : 'Videos');
+          loadMoreWrap.classList.toggle('hidden', shown.length >= list.length);
+
+          shown.forEach(function (item, index) {
+            var card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'gallery-card group text-left bg-[#F8F8F6] border border-[#E2E6E4] rounded-xl overflow-hidden hover:border-[#008B72] transition-colors cursor-pointer focus:outline-none';
+
+            if (isPosters) {
+              card.innerHTML = '<div class="aspect-[4/5] w-full overflow-hidden bg-[#F3F4F2] relative"><img src="' + item.src + '" alt="' + escapeHTML(item.title) + '" loading="lazy" decoding="async" class="gallery-card-media w-full h-full object-cover" /></div><div class="px-4 py-3 bg-white border-t border-[#E2E6E4] flex items-center justify-between gap-2"><span class="font-mono-tech text-[11px] text-[#4A5954] truncate">A.1 · #' + String(index + 1).padStart(2, '0') + '</span><span class="font-mono-tech text-[11px] text-[#008B72] opacity-80 group-hover:opacity-100">View ↗</span></div>';
+              var imgEl = card.querySelector('img');
+              imgEl.onerror = function () {
+                if (imgEl.dataset.retried !== '1' && item.fallbackSrc && imgEl.src !== item.fallbackSrc) {
+                  imgEl.dataset.retried = '1';
+                  imgEl.src = item.fallbackSrc;
+                } else {
+                  imgEl.parentElement.innerHTML = '<div class="w-full h-full bg-[#061F1A] text-white/80 flex flex-col items-center justify-center p-6 text-center"><span class="font-mono-tech text-[10px] tracking-[0.16em] text-[#B69356] mb-2">A.1 POSTER</span><span class="font-serif-editorial text-lg">#' + String(index + 1).padStart(2, '0') + '</span></div>';
+                }
+              };
+            } else {
+              card.innerHTML = '<div class="aspect-[16/9] w-full overflow-hidden bg-[#0B1613] relative"><img src="' + item.thumb + '" alt="' + escapeHTML(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="gallery-card-media w-full h-full object-contain bg-[#0B1613]" /><div class="absolute inset-0 bg-black/15 group-hover:bg-black/30 transition-colors flex items-center justify-center"><span class="w-11 h-11 rounded-full bg-[#061F1A]/75 backdrop-blur-md border border-[#B69356]/70 flex items-center justify-center text-white group-hover:scale-110 transition-transform"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><polygon points="5,3 13,8 5,13" /></svg></span></div></div><div class="px-4 py-3 bg-white border-t border-[#E2E6E4] flex items-center justify-between gap-2"><span class="font-mono-tech text-[11px] text-[#4A5954] truncate">A.0 · #' + String(index + 1).padStart(2, '0') + '</span><span class="font-mono-tech text-[11px] text-[#008B72] opacity-80 group-hover:opacity-100">Play ▸</span></div>';
+              var imgEl2 = card.querySelector('img');
+              imgEl2.onerror = function () {
+                var placeholder = document.createElement('div');
+                placeholder.className = 'w-full h-full bg-gradient-to-b from-[#061F1A] to-[#004B3E] flex flex-col items-center justify-center p-6 text-center';
+                placeholder.innerHTML = '<span class="font-mono-tech text-[10px] tracking-[0.16em] text-[#B69356] mb-1.5">A.0 VIDEO</span><span class="font-serif-editorial text-lg text-white/90">Specimen #' + String(index + 1).padStart(2, '0') + '</span>';
+                imgEl2.replaceWith(placeholder);
+              };
+            }
+
+            card.addEventListener('click', function () {
+              openLightbox(isPosters ? 'poster' : 'video', index);
+            });
+            galleryGrid.appendChild(card);
           });
-          galleryGrid.appendChild(card);
-        });
-      }
-
-      galleryTabs.forEach(function (tab) {
-        tab.addEventListener('click', function () {
-          galleryTabs.forEach(function (t) {
-            t.classList.remove('is-active');
-            t.setAttribute('aria-selected', 'false');
-          });
-          tab.classList.add('is-active');
-          tab.setAttribute('aria-selected', 'true');
-          galleryState.activeTab = tab.dataset.tab;
-          galleryState.visibleCount = PAGE_SIZE;
-          renderGallery();
-        });
-      });
-
-      loadMoreBtn.addEventListener('click', function () {
-        galleryState.visibleCount += PAGE_SIZE;
-        renderGallery();
-      });
-
-      /* ----------------------------------------------------------------------
-         5. LIGHTBOX MODAL LOGIC (IN-PAGE PREVIEW ONLY, NO GOOGLE DRIVE REDIRECT)
-         ---------------------------------------------------------------------- */
-      const lightboxModal = document.getElementById('lightboxModal');
-      const lightboxTitle = document.getElementById('lightboxTitle');
-      const lightboxBody = document.getElementById('lightboxBody');
-      const lightboxFooter = document.getElementById('lightboxFooter');
-      const lightboxIndex = document.getElementById('lightboxIndex');
-      const lightboxPrevBtn = document.getElementById('lightboxPrevBtn');
-      const lightboxNextBtn = document.getElementById('lightboxNextBtn');
-      const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
-
-      let lightboxState = { type: 'poster', index: 0 };
-
-      function openLightbox(type, index) {
-        lightboxState = { type: type, index: index };
-        renderLightboxContent();
-        lightboxModal.classList.add('is-open');
-        document.body.style.overflow = 'hidden';
-      }
-
-      function closeLightbox() {
-        lightboxModal.classList.remove('is-open');
-        document.body.style.overflow = '';
-        lightboxBody.innerHTML = ''; // Stops any embedded video playback
-      }
-
-      function renderLightboxContent() {
-        const list = lightboxState.type === 'poster' ? galleryState.posters : galleryState.videos;
-        const item = list[lightboxState.index];
-        if (!item) return;
-
-        lightboxTitle.textContent = item.title;
-        lightboxIndex.textContent = `${lightboxState.index + 1} / ${list.length}`;
-        lightboxFooter.classList.remove('hidden');
-
-        if (lightboxState.type === 'poster') {
-          lightboxBody.innerHTML = `
-            <img src="${item.src}" alt="${escapeHTML(item.title)}" class="max-h-[70vh] max-w-full object-contain rounded-lg shadow-lg" />`;
-          const img = lightboxBody.querySelector('img');
-          img.onerror = function () {
-            if (item.fallbackSrc && img.src !== item.fallbackSrc) img.src = item.fallbackSrc;
-          };
-        } else {
-          lightboxBody.innerHTML = `
-            <div class="relative w-full max-w-md aspect-[9/16] max-h-[70vh] bg-black rounded-lg overflow-hidden shadow-lg">
-              <iframe src="https://drive.google.com/file/d/${item.id}/preview" sandbox="allow-scripts allow-same-origin allow-presentation" class="w-full h-full border-0" allow="autoplay"></iframe>
-              <div class="absolute top-0 right-0 w-16 h-16 z-20" aria-hidden="true"></div>
-            </div>`;
         }
+
+        function syncGalleryFromSource() {
+          fetch('gallery.html')
+            .then(function (res) { return res.ok ? res.text() : ''; })
+            .then(function (html) {
+              if (!html) return;
+              var doc = new DOMParser().parseFromString(html, 'text/html');
+              var parsedPosters = Array.from(doc.querySelectorAll('.a1-posters a')).map(function (a, idx) {
+                var img = a.querySelector('img');
+                var href = a.getAttribute('href') || '#';
+                var match = href.match(/\/d\/([^/]+)/);
+                var id = match ? match[1] : '';
+                var relSrc = img ? img.getAttribute('src') : '';
+                return {
+                  id: id,
+                  title: (img && img.getAttribute('alt')) || ('A.1 Case Study Poster #' + (idx + 1)),
+                  src: relSrc || (id ? LIVE_POSTER_BASE + id + '.webp' : ''),
+                  fallbackSrc: id ? LIVE_POSTER_BASE + id + '.webp' : relSrc
+                };
+              }).filter(function (item) { return item.src; });
+
+              var parsedVideos = Array.from(doc.querySelectorAll('.a0-videos .video-card')).map(function (a, idx) {
+                var img = a.querySelector('img');
+                var href = a.getAttribute('href') || '#';
+                var match = href.match(/\/d\/([^/]+)/);
+                var id = match ? match[1] : '';
+                return {
+                  id: id,
+                  title: (img && img.getAttribute('alt')) || ('A.0 Applied Exercise Video #' + (idx + 1)),
+                  thumb: id ? ('https://drive.google.com/thumbnail?id=' + id + '&sz=w800') : (img ? img.getAttribute('src') : '')
+                };
+              }).filter(function (item) { return item.id; });
+
+              if (parsedPosters.length > 0) galleryState.posters = parsedPosters;
+              if (parsedVideos.length > 0) galleryState.videos = parsedVideos;
+              renderGallery();
+            })
+            .catch(function () {});
+        }
+
+        galleryTabs.forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            galleryTabs.forEach(function (t) {
+              t.classList.remove('is-active');
+              t.setAttribute('aria-selected', 'false');
+            });
+            tab.classList.add('is-active');
+            tab.setAttribute('aria-selected', 'true');
+            galleryState.activeTab = tab.dataset.tab;
+            galleryState.visibleCount = PAGE_SIZE;
+            renderGallery();
+          });
+        });
+
+        if (loadMoreBtn) {
+          loadMoreBtn.addEventListener('click', function () {
+            galleryState.visibleCount += PAGE_SIZE;
+            renderGallery();
+          });
+        }
+
+        if (lightboxPrevBtn) {
+          lightboxPrevBtn.addEventListener('click', function () {
+            var list = lightboxState.type === 'poster' ? galleryState.posters : galleryState.videos;
+            lightboxState.index = (lightboxState.index - 1 + list.length) % list.length;
+            renderLightboxContent();
+          });
+        }
+
+        if (lightboxNextBtn) {
+          lightboxNextBtn.addEventListener('click', function () {
+            var list = lightboxState.type === 'poster' ? galleryState.posters : galleryState.videos;
+            lightboxState.index = (lightboxState.index + 1) % list.length;
+            renderLightboxContent();
+          });
+        }
+
+        if (lightboxCloseBtn) lightboxCloseBtn.addEventListener('click', closeLightbox);
+        if (lightboxModal) {
+          lightboxModal.addEventListener('click', function (e) {
+            if (e.target === lightboxModal) closeLightbox();
+          });
+        }
+
+        document.addEventListener('keydown', function (e) {
+          if (!lightboxModal || !lightboxModal.classList.contains('is-open')) return;
+          if (e.key === 'Escape') closeLightbox();
+          if (e.key === 'ArrowLeft' && lightboxPrevBtn) lightboxPrevBtn.click();
+          if (e.key === 'ArrowRight' && lightboxNextBtn) lightboxNextBtn.click();
+        });
+
+        renderGallery();
+        syncGalleryFromSource();
+      } catch (err) {
+        console.error('Gallery init error:', err);
       }
-
-      lightboxPrevBtn.addEventListener('click', function () {
-        const list = lightboxState.type === 'poster' ? galleryState.posters : galleryState.videos;
-        lightboxState.index = (lightboxState.index - 1 + list.length) % list.length;
-        renderLightboxContent();
-      });
-
-      lightboxNextBtn.addEventListener('click', function () {
-        const list = lightboxState.type === 'poster' ? galleryState.posters : galleryState.videos;
-        lightboxState.index = (lightboxState.index + 1) % list.length;
-        renderLightboxContent();
-      });
-
-      lightboxCloseBtn.addEventListener('click', closeLightbox);
-      lightboxModal.addEventListener('click', function (e) {
-        if (e.target === lightboxModal) closeLightbox();
-      });
-
-      document.addEventListener('keydown', function (e) {
-        if (!lightboxModal.classList.contains('is-open')) return;
-        if (e.key === 'Escape') closeLightbox();
-        if (e.key === 'ArrowLeft') lightboxPrevBtn.click();
-        if (e.key === 'ArrowRight') lightboxNextBtn.click();
-      });
-
-      // Initial render + live sync
-      renderGallery();
-      syncGalleryFromSource();
     })();
   </script>
 </body>
