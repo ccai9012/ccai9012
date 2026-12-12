@@ -51,19 +51,9 @@
       background-color: #004B3E !important;
       color: #F8F8F6 !important;
     }
-    .nav-solid .hub-btn-gold {
+    .nav-solid .primary-pill {
       background-color: #004B3E !important;
       color: #FFFFFF !important;
-      border: 1.5px solid #B69356 !important;
-      box-shadow: 0 2px 10px rgba(182, 147, 86, 0.25);
-    }
-    .hub-btn-gold {
-      border: 1.5px solid #B69356;
-      box-shadow: 0 0 0 1px rgba(182, 147, 86, 0.22), 0 6px 20px rgba(0, 0, 0, 0.18);
-    }
-    .hub-btn-gold:hover {
-      border-color: #D4B475;
-      box-shadow: 0 0 0 2px rgba(182, 147, 86, 0.35), 0 8px 24px rgba(0, 0, 0, 0.24);
     }
     .reveal {
       opacity: 0;
@@ -99,8 +89,13 @@
 </head>
 <body class="font-sans selection:bg-hku-emerald selection:text-white">
 
+  <!-- =========================================================
+       CONFIGURATION (Easy to maintain directly on GitHub)
+       ========================================================= -->
   <script>
     const COURSE_AI_CONFIG = {
+      // Paste your Cloudflare Worker / backend proxy URL here to enable live DeepSeek answers.
+      // Leave empty ('') to use the built-in public syllabus responder.
       proxyUrl: '',
       kbPath: 'course_kb.txt',
       model: 'deepseek-chat'
@@ -111,7 +106,7 @@
   <header id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-300 text-white border-b border-white/10">
     <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
       <a href="#overview" class="flex items-center gap-3 group">
-        <span class="brand-badge font-mono text-xs tracking-widest uppercase px-2.5 py-1 rounded bg-white/10 text-hku-brass border border-hku-brass/40 transition-colors">
+        <span class="brand-badge font-mono text-xs tracking-widest uppercase px-2.5 py-1 rounded bg-white/10 text-hku-brass border border-white/15 transition-colors">
           CCAI 9012
         </span>
         <span class="text-sm font-medium tracking-tight opacity-90 hidden sm:inline">The University of Hong Kong</span>
@@ -122,6 +117,7 @@
         <a href="#assistant" class="nav-link text-white/80 hover:text-white transition-colors">Course Guide</a>
         <a href="#gallery" class="nav-link text-white/80 hover:text-white transition-colors">Gallery</a>
 
+        <!-- Dropdown linking cleanly to existing course subpages -->
         <div class="relative group">
           <button type="button" class="nav-link text-white/80 hover:text-white transition-colors flex items-center gap-1 py-2">
             <span>Course Docs</span>
@@ -129,7 +125,7 @@
           </button>
           <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 absolute right-0 top-full pt-1 w-56">
             <div class="bg-white text-hku-ink rounded-lg shadow-xl border border-black/10 py-2 text-xs">
-              <a href="index.html" class="block px-4 py-2 font-medium text-hku-emerald hover:bg-hku-ivory">Course Hub (Home)</a>
+              <a href="index.html" class="block px-4 py-2 font-medium text-hku-emerald hover:bg-hku-ivory">Original Home Page</a>
               <a href="timetable.html" class="block px-4 py-2 hover:bg-hku-ivory">Course Plan</a>
               <a href="Assessment.html" class="block px-4 py-2 hover:bg-hku-ivory">Assessment</a>
               <a href="a0_overview.html" class="block px-4 py-2 hover:bg-hku-ivory">A.0 Applied Exercise</a>
@@ -147,16 +143,17 @@
           </div>
         </div>
 
-        <a href="index.html" class="hub-btn-gold hidden md:inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 rounded-full bg-hku-deep/90 text-white transition-all">
-          <span class="w-1.5 h-1.5 rounded-full bg-hku-brass"></span>
-          <span>Enter Course Hub</span>
-          <span class="text-hku-brass">→</span>
+        <a href="index.html" class="primary-pill hidden md:inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-1.5 rounded-full bg-white text-hku-deep hover:bg-hku-ivory transition-colors">
+          <span>Enter Course Home</span>
+          <span>→</span>
         </a>
       </nav>
     </div>
   </header>
 
-  <!-- SECTION 1: HERO & CONCISE COURSE OVERVIEW -->
+  <!-- =========================================================
+       SECTION 1: HERO & CONCISE COURSE OVERVIEW
+       ========================================================= -->
   <section id="overview" class="relative min-h-[88vh] flex items-center bg-gradient-to-br from-hku-deep via-hku-emerald to-[#08241E] text-white pt-24 pb-20 overflow-hidden">
     <div class="absolute inset-0 architectural-grid pointer-events-none"></div>
     <div class="absolute -top-32 -right-32 w-[520px] h-[520px] rounded-full bg-hku-jade/20 blur-3xl pointer-events-none"></div>
@@ -170,15 +167,14 @@
           GenAI Solutions to <span class="italic text-hku-brass">Global Challenges</span>
         </h1>
         <p class="text-base sm:text-lg text-white/80 leading-relaxed max-w-2xl mb-8 font-light">
-          Explore how artificial intelligence and generative models behave in practice across architecture and the built environment, combining hands-on experimentation with critical inquiry into data, mechanisms, bias, and social responsibility.
+          Explore how artificial intelligence and generative models behave in practice across architecture and the built environment — combining hands-on experimentation with critical inquiry into data, mechanisms, bias, and social responsibility.
         </p>
 
         <!-- Primary Action Buttons -->
         <div class="flex flex-wrap items-center gap-3.5 mb-14">
-          <a href="index.html" class="hub-btn-gold inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-hku-deep text-white text-sm font-medium transition-all">
-            <span class="w-2 h-2 rounded-full bg-hku-brass"></span>
-            <span>Enter Course Hub</span>
-            <span class="text-hku-brass">→</span>
+          <a href="index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-hku-deep text-sm font-medium hover:bg-hku-ivory transition-all shadow-sm">
+            <span>Enter Course Home</span>
+            <span>→</span>
           </a>
           <a href="#assistant" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/25 bg-white/5 text-white text-sm font-medium hover:bg-white/15 transition-all">
             <span>Ask About the Course</span>
@@ -215,7 +211,9 @@
     </div>
   </section>
 
-  <!-- SECTION 2: COURSE GUIDE CHATBOT -->
+  <!-- =========================================================
+       SECTION 2: COURSE GUIDE CHATBOT (DEEPSEEK READY)
+       ========================================================= -->
   <section id="assistant" class="py-24 px-6 border-b border-black/8">
     <div class="max-w-4xl mx-auto reveal">
       <div class="mb-10">
@@ -298,7 +296,9 @@
     </div>
   </section>
 
-  <!-- SECTION 3: STUDENT WORK GALLERY (IN-PAGE PREVIEW ONLY) -->
+  <!-- =========================================================
+       SECTION 3: STUDENT WORK GALLERY (A.0 -> A.1 -> A.2 ORDER)
+       ========================================================= -->
   <section id="gallery" class="py-24 px-6">
     <div class="max-w-6xl mx-auto reveal">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
@@ -351,7 +351,7 @@
         <div class="text-xs text-white/50 mt-1">Common Core Curriculum · The University of Hong Kong</div>
       </div>
       <div class="flex flex-wrap gap-6 text-xs">
-        <a href="index.html" class="hover:text-white transition-colors">Course Hub</a>
+        <a href="index.html" class="hover:text-white transition-colors">Original Course Home</a>
         <a href="timetable.html" class="hover:text-white transition-colors">Course Plan</a>
         <a href="Assessment.html" class="hover:text-white transition-colors">Assessment</a>
         <a href="course_project.html" class="hover:text-white transition-colors">Course Project</a>
@@ -360,7 +360,7 @@
     </div>
   </footer>
 
-  <!-- Lightbox Modal (Embedded Preview Only) -->
+  <!-- Lightbox Modal for Viewing Posters & Playing Videos -->
   <div id="lightbox" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8">
     <button id="lightbox-close" type="button" class="absolute top-5 right-6 text-white/80 hover:text-white font-mono text-xs uppercase tracking-widest px-3 py-1.5 rounded border border-white/20">
       Close [ESC]
@@ -392,7 +392,7 @@
     }, { threshold: 0.1 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-    // 3. Public Course Assistant
+    // 3. Public Course Assistant (DeepSeek Proxy Ready + Built-in Public Syllabus Fallback)
     const chatMessages = document.getElementById('chat-messages');
     const chatForm = document.getElementById('chat-form');
     const chatInput = document.getElementById('chat-input');
@@ -423,7 +423,7 @@
       },
       {
         keys: ['code', 'coding', 'python', 'programming', 'prerequisite', 'experience', '编程', '代码', '基础'],
-        reply: 'Programming is encouraged. The course site provides an Anaconda/Python <a href="installation.html" class="underline text-hku-emerald font-medium">Installation Guide</a>, <a href="starter_kits/index.html" class="underline text-hku-emerald font-medium">Starter Kits</a>, and 40+ curated datasets. At the same time, students come from diverse backgrounds, and structured non-programming or manual LLM workflows are also supported when methodologically rigorous.'
+        reply: 'Programming is encouraged — the course site provides an Anaconda/Python <a href="installation.html" class="underline text-hku-emerald font-medium">Installation Guide</a>, <a href="starter_kits/index.html" class="underline text-hku-emerald font-medium">Starter Kits</a>, and 40+ curated datasets. However, students come from diverse backgrounds, and structured non-programming or manual LLM workflows are also supported when methodologically rigorous.'
       },
       {
         keys: ['project', 'team', 'group', 'pecha', '项目', '分组', '小组'],
@@ -527,7 +527,7 @@
       `;
     });
 
-    // 4. Student Work Gallery (In-Page Lightbox Only)
+    // 4. Student Work Gallery (A.0 Videos First, Auto-Synced from gallery.html with Built-in Fallback)
     const FALLBACK_A0_IDS = [
       '1bTOLs0Q0dR_yAHo70kS2sWaim1wAX8bx','1sqZbCcsH_t6GFp4LF3BJZFPo3uOKsPfz',
       '18VptvlEVF6rRQ9dLCS82Yl-kZsF6EJKa','1nqY1c2X8zuPhMKfwhOqEv1JyH9q3JOpU',
@@ -551,6 +551,7 @@
         type: 'video',
         id,
         thumb: `https://drive.google.com/thumbnail?id=${id}&sz=w600`,
+        link: `https://drive.google.com/file/d/${id}/view`,
         label: `A.0 Exercise #${String(i + 1).padStart(2, '0')}`
       })),
       a1: FALLBACK_A1_IDS.map((id, i) => ({
@@ -558,6 +559,7 @@
         id,
         thumb: `https://drive.google.com/thumbnail?id=${id}&sz=w600`,
         localThumb: `figs/a1_posters/${id}.webp`,
+        link: `https://drive.google.com/file/d/${id}/view`,
         label: `A.1 Case Study #${String(i + 1).padStart(2, '0')}`
       })),
       a2: []
@@ -640,6 +642,7 @@
               type: 'video',
               id,
               thumb: img ? img.getAttribute('src') : `https://drive.google.com/thumbnail?id=${id}&sz=w600`,
+              link: a.getAttribute('href'),
               label: `A.0 Exercise #${String(idx + 1).padStart(3, '0')}`
             };
           }).filter(x => x.id);
@@ -655,6 +658,7 @@
               id,
               localThumb: img ? img.getAttribute('src') : `figs/a1_posters/${id}.webp`,
               thumb: `https://drive.google.com/thumbnail?id=${id}&sz=w600`,
+              link: a.getAttribute('href'),
               label: `A.1 Case Study #${String(idx + 1).padStart(3, '0')}`
             };
           }).filter(x => x.id);
@@ -682,7 +686,7 @@
       renderGallery();
     });
 
-    // Lightbox Preview (In-Page Only)
+    // Lightbox Preview
     const lightbox = document.getElementById('lightbox');
     const lightboxBody = document.getElementById('lightbox-body');
 
@@ -692,21 +696,18 @@
       const { type, id, label } = card.dataset;
       if (type === 'video') {
         lightboxBody.innerHTML = `
-          <div class="relative w-full max-w-2xl aspect-video bg-black rounded-xl overflow-hidden shadow-2xl">
-            <iframe
-              src="https://drive.google.com/file/d/${id}/preview"
-              sandbox="allow-scripts allow-same-origin"
-              class="w-full h-full border-0"
-              allow="autoplay"
-            ></iframe>
-            <div class="absolute top-0 right-0 w-16 h-16 z-20 cursor-default" title="In-page preview only"></div>
+          <div class="w-full max-w-2xl aspect-video bg-black rounded-xl overflow-hidden shadow-2xl">
+            <iframe src="https://drive.google.com/file/d/${id}/preview" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>
           </div>
           <div class="mt-3 font-mono text-xs text-white/75">${label}</div>
         `;
       } else {
         lightboxBody.innerHTML = `
-          <img src="figs/a1_posters/${id}.webp" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${id}&sz=w1200';" alt="${label}" class="max-h-[80vh] w-auto rounded-lg shadow-2xl bg-white" />
-          <div class="mt-3 font-mono text-xs text-white/80">${label}</div>
+          <img src="figs/a1_posters/${id}.webp" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${id}&sz=w1200';" alt="${label}" class="max-h-[78vh] w-auto rounded-lg shadow-2xl bg-white" />
+          <div class="mt-3 flex items-center gap-4 font-mono text-xs text-white/80">
+            <span>${label}</span>
+            <a href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener" class="underline text-hku-brass">Open Original File →</a>
+          </div>
         `;
       }
       lightbox.classList.remove('hidden');
