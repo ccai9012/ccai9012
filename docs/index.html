@@ -54,6 +54,15 @@
     .nav-solid .primary-pill {
       background-color: #004B3E !important;
       color: #FFFFFF !important;
+      border-color: #B69356 !important;
+    }
+    .gold-rim {
+      border: 2px solid #B69356;
+      box-shadow: 0 0 0 1px rgba(182, 147, 86, 0.25), 0 4px 14px rgba(0, 0, 0, 0.12);
+    }
+    .gold-rim:hover {
+      border-color: #C9A66B;
+      box-shadow: 0 0 0 2px rgba(182, 147, 86, 0.35), 0 6px 18px rgba(0, 0, 0, 0.16);
     }
     .reveal {
       opacity: 0;
@@ -143,8 +152,8 @@
           </div>
         </div>
 
-        <a href="index.html" class="primary-pill hidden md:inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-1.5 rounded-full bg-white text-hku-deep hover:bg-hku-ivory transition-colors">
-          <span>Enter Course Home</span>
+        <a href="index.html" class="primary-pill gold-rim hidden md:inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-1.5 rounded-full bg-white text-hku-deep hover:bg-hku-ivory transition-all">
+          <span>Enter Course Hub</span>
           <span>→</span>
         </a>
       </nav>
@@ -167,13 +176,13 @@
           GenAI Solutions to <span class="italic text-hku-brass">Global Challenges</span>
         </h1>
         <p class="text-base sm:text-lg text-white/80 leading-relaxed max-w-2xl mb-8 font-light">
-          Explore how artificial intelligence and generative models behave in practice across architecture and the built environment — combining hands-on experimentation with critical inquiry into data, mechanisms, bias, and social responsibility.
+          Explore how artificial intelligence and generative models behave in practice across architecture and the built environment, combining hands-on experimentation with critical inquiry into data, mechanisms, bias, and social responsibility.
         </p>
 
         <!-- Primary Action Buttons -->
         <div class="flex flex-wrap items-center gap-3.5 mb-14">
-          <a href="index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-hku-deep text-sm font-medium hover:bg-hku-ivory transition-all shadow-sm">
-            <span>Enter Course Home</span>
+          <a href="index.html" class="gold-rim inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-hku-deep text-sm font-medium hover:bg-hku-ivory transition-all">
+            <span>Enter Course Hub</span>
             <span>→</span>
           </a>
           <a href="#assistant" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/25 bg-white/5 text-white text-sm font-medium hover:bg-white/15 transition-all">
@@ -423,7 +432,7 @@
       },
       {
         keys: ['code', 'coding', 'python', 'programming', 'prerequisite', 'experience', '编程', '代码', '基础'],
-        reply: 'Programming is encouraged — the course site provides an Anaconda/Python <a href="installation.html" class="underline text-hku-emerald font-medium">Installation Guide</a>, <a href="starter_kits/index.html" class="underline text-hku-emerald font-medium">Starter Kits</a>, and 40+ curated datasets. However, students come from diverse backgrounds, and structured non-programming or manual LLM workflows are also supported when methodologically rigorous.'
+        reply: 'Programming is encouraged. The course site provides an Anaconda/Python <a href="installation.html" class="underline text-hku-emerald font-medium">Installation Guide</a>, <a href="starter_kits/index.html" class="underline text-hku-emerald font-medium">Starter Kits</a>, and 40+ curated datasets. However, students come from diverse backgrounds, and structured non-programming or manual LLM workflows are also supported when methodologically rigorous.'
       },
       {
         keys: ['project', 'team', 'group', 'pecha', '项目', '分组', '小组'],
@@ -551,7 +560,6 @@
         type: 'video',
         id,
         thumb: `https://drive.google.com/thumbnail?id=${id}&sz=w600`,
-        link: `https://drive.google.com/file/d/${id}/view`,
         label: `A.0 Exercise #${String(i + 1).padStart(2, '0')}`
       })),
       a1: FALLBACK_A1_IDS.map((id, i) => ({
@@ -559,7 +567,6 @@
         id,
         thumb: `https://drive.google.com/thumbnail?id=${id}&sz=w600`,
         localThumb: `figs/a1_posters/${id}.webp`,
-        link: `https://drive.google.com/file/d/${id}/view`,
         label: `A.1 Case Study #${String(i + 1).padStart(2, '0')}`
       })),
       a2: []
@@ -642,7 +649,6 @@
               type: 'video',
               id,
               thumb: img ? img.getAttribute('src') : `https://drive.google.com/thumbnail?id=${id}&sz=w600`,
-              link: a.getAttribute('href'),
               label: `A.0 Exercise #${String(idx + 1).padStart(3, '0')}`
             };
           }).filter(x => x.id);
@@ -658,7 +664,6 @@
               id,
               localThumb: img ? img.getAttribute('src') : `figs/a1_posters/${id}.webp`,
               thumb: `https://drive.google.com/thumbnail?id=${id}&sz=w600`,
-              link: a.getAttribute('href'),
               label: `A.1 Case Study #${String(idx + 1).padStart(3, '0')}`
             };
           }).filter(x => x.id);
@@ -686,7 +691,7 @@
       renderGallery();
     });
 
-    // Lightbox Preview
+    // Lightbox Preview (In-Page Only)
     const lightbox = document.getElementById('lightbox');
     const lightboxBody = document.getElementById('lightbox-body');
 
@@ -696,8 +701,9 @@
       const { type, id, label } = card.dataset;
       if (type === 'video') {
         lightboxBody.innerHTML = `
-          <div class="w-full max-w-2xl aspect-video bg-black rounded-xl overflow-hidden shadow-2xl">
-            <iframe src="https://drive.google.com/file/d/${id}/preview" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+          <div class="relative w-full max-w-2xl aspect-video bg-black rounded-xl overflow-hidden shadow-2xl">
+            <iframe src="https://drive.google.com/file/d/${id}/preview" sandbox="allow-scripts allow-same-origin allow-presentation" class="w-full h-full border-0" allow="autoplay"></iframe>
+            <div class="absolute top-0 right-0 w-20 h-16 z-20" aria-hidden="true"></div>
           </div>
           <div class="mt-3 font-mono text-xs text-white/75">${label}</div>
         `;
@@ -706,7 +712,6 @@
           <img src="figs/a1_posters/${id}.webp" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${id}&sz=w1200';" alt="${label}" class="max-h-[78vh] w-auto rounded-lg shadow-2xl bg-white" />
           <div class="mt-3 flex items-center gap-4 font-mono text-xs text-white/80">
             <span>${label}</span>
-            <a href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener" class="underline text-hku-brass">Open Original File →</a>
           </div>
         `;
       }
