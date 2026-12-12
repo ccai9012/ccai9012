@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CCAI9012 · GenAI Solutions to Global Challenges | The University of Hong Kong</title>
+  <title>CCAI9012 · GenAI Solutions to Global Challenges | HKU Common Core</title>
 
   <!-- Google Fonts: Newsreader (Editorial Serif), Inter (UI Sans), JetBrains Mono (Technical Meta) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -440,13 +440,13 @@
     <div class="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 my-auto py-12 sm:py-16">
       <div class="max-w-3xl">
         <p class="font-mono-tech text-[11px] sm:text-xs tracking-[0.18em] uppercase text-[#B69356] mb-5">
-          THE UNIVERSITY OF HONG KONG · CCAI9012
+          HKU COMMON CORE · ARTIFICIAL INTELLIGENCE · CCAI9012
         </p>
         <h1 class="font-serif-editorial text-4xl sm:text-6xl lg:text-[4.25rem] leading-[1.08] font-normal tracking-[-0.02em] text-white mb-6">
           GenAI Solutions to Global Challenges
         </h1>
         <p class="text-base sm:text-lg leading-relaxed text-white/80 font-light max-w-2xl mb-10">
-          Explores how artificial intelligence and generative AI can be used critically, creatively, and responsibly in architecture, urban design, and real-world systems, focusing on data, model behaviour, ethics, and hands-on experimentation.
+          Using AI creatively and responsibly across disciplines. Explore AI as a tool for critical inquiry, design thinking, and communication, building practical AI literacy while examining ethics, fairness, and sustainability across media, public systems, and urban life.
         </p>
 
         <!-- Action Pills -->
@@ -482,7 +482,7 @@
         </div>
         <div class="py-5 sm:pl-6">
           <p class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-[#B69356] mb-1">FOCUS</p>
-          <p class="text-sm text-white/90 font-light">Architecture, Urban Design & AI</p>
+          <p class="text-sm text-white/90 font-light">AI Literacy, Ethics & Sustainability</p>
         </div>
       </div>
     </div>
@@ -688,7 +688,7 @@
             CCAI9012: GenAI Solutions to Global Challenges
           </p>
           <p class="font-mono-tech text-xs tracking-[0.12em] uppercase text-[#B69356]">
-            The University of Hong Kong
+            Common Core Curriculum · The University of Hong Kong
           </p>
         </div>
 
@@ -812,9 +812,9 @@
       /* ----------------------------------------------------------------------
          3. COURSE AI ASSISTANT (STRICTLY PUBLIC SYLLABUS + DEEPSEEK READY)
          ---------------------------------------------------------------------- */
-      const PUBLIC_SYLLABUS_PROMPT = `You are the official public Course Guide for HKU CCAI9012 (GenAI Solutions to Global Challenges).
+      const PUBLIC_SYLLABUS_PROMPT = `You are the official public Course Guide for HKU Common Core course CCAI9012 (GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly).
 Answer ONLY using these public course facts:
-- Course: CCAI9012 GenAI Solutions to Global Challenges at The University of Hong Kong (HKU). Explores how artificial intelligence and generative AI can be used carefully, critically, and creatively in architecture, urban design, and real-world systems, with practical focus on data, machine learning, generative models, bias, transparency, accountability, and social impact.
+- Course: CCAI9012 is an interdisciplinary HKU Common Core course under the Artificial Intelligence Area of Inquiry and the Sustaining Cities, Cultures, and the Earth (SCCE) thematic cluster. It explores AI as a tool for critical inquiry, design thinking, and communication across disciplines, building foundational AI literacy while examining algorithmic bias, fairness, explainability, and sustainability across media, public systems, urban life, and the built environment.
 - Lectures: Wednesdays, 17:00–18:50, LE4.
 - Three Core Pillars: I. Mechanics of AI (ML pipelines, neural networks, LLM agents), II. Responsibility & AI (bias, transparency, accountability, social impact), III. Datasets & Risks of AI (data provenance, curation, systemic risks).
 - Assessment: 100% coursework, no final examination.
@@ -822,7 +822,7 @@ Answer ONLY using these public course facts:
   - A.0 Applied Exercise: 20% (individual: visual observation, VLM testing, and iterative transformation)
   - A.1 Case Study: 20% (individual: focused on Mechanics, Responsibility, or Datasets)
   - A.2 Course Project: 45% total, including 40% group (15% Mid-term Pecha Kucha + 25% Final package of abstract, A4 report & 4-min video) and 5% Individual Reflection; interdisciplinary teams of 4–6 students.
-- Programming / Prerequisites: Programming is encouraged (Anaconda/Python starter kits and 40+ curated datasets are provided on the course site), but skill levels vary and structured non-programming or manual LLM workflows are also supported when methodologically rigorous.
+- Programming / Prerequisites: Programming is encouraged (Anaconda/Python starter kits and 40+ curated datasets are provided on the course site), but students come from all faculties and structured non-programming or manual LLM workflows are also supported when methodologically rigorous.
 STRICT PRIVACY RULE: Never provide personal names, email addresses, internal Google Forms/Sheets, tutorial/presentation sign-up links, submission URLs, grades, or attendance records. If asked about any of those, politely direct the student to HKU Moodle. Keep answers concise, clear, and helpful.`;
 
       const aiStatusText = document.getElementById('aiStatusText');
@@ -926,15 +926,15 @@ STRICT PRIVACY RULE: Never provide personal names, email addresses, internal Goo
         // Coding / Prerequisites
         if (/(code|coding|program|python|anaconda|prerequisite|background|beginner|experience|代码|编程|基础|零基础|先修|门槛)/i.test(q)) {
           return isZh
-            ? '课程鼓励编程实践（网站提供 Anaconda/Python 安装指南、Starter Kits 及 40+ 精选数据集），但也充分照顾不同背景的学生：只要方法严谨，结构化的非编程或手动 LLM 工作流同样受到支持。'
-            : 'Programming is encouraged. The course site provides an Anaconda/Python Installation Guide, Starter Kits, and 40+ curated datasets. However, students come from diverse backgrounds, and structured non-programming or manual LLM workflows are also supported when methodologically rigorous.';
+            ? '课程面向全校各专业本科生，鼓励编程实践（网站提供 Anaconda/Python 安装指南、Starter Kits 及 40+ 精选数据集），但也充分照顾不同背景的学生：只要方法严谨，结构化的非编程或手动 LLM 工作流同样受到支持。'
+            : 'Programming is encouraged. The course site provides an Anaconda/Python Installation Guide, Starter Kits, and 40+ curated datasets. Because this is an interdisciplinary Common Core course, students join from all faculties, and structured non-programming or manual LLM workflows are also supported when methodologically rigorous.';
         }
 
         // Course Overview / What is it about
         if (/(about|what|learn|pillar|module|topic|overview|ccai9012|学什么|介绍|内容|主题|模块)/i.test(q)) {
           return isZh
-            ? 'CCAI9012《GenAI Solutions to Global Challenges》探讨如何在建筑、城市设计与现实系统中批判性、创造性且负责任地使用人工智能与生成式 AI。课程围绕三大核心支柱展开：\n01. Mechanics of AI（AI 机制）\n02. Responsibility & AI（责任与伦理）\n03. Datasets & Risks（数据集与风险）。'
-            : 'CCAI9012 (GenAI Solutions to Global Challenges) explores how artificial intelligence and generative AI can be used critically, creatively, and responsibly in architecture, urban design, and real-world systems. It is structured around three core pillars:\n01. Mechanics of AI\n02. Responsibility & AI\n03. Datasets & Risks of AI.';
+            ? 'CCAI9012《GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly》是港大 Common Core（人工智能领域）跨学科通识课程，探讨如何将 AI 作为批判性探究、设计思维与沟通的工具，结合媒体、公共系统与城市生活等真实案例培养 AI 素养与伦理意识。课程围绕三大核心支柱展开：\n01. Mechanics of AI（AI 机制）\n02. Responsibility & AI（责任与伦理）\n03. Datasets & Risks（数据集与风险）。'
+            : 'CCAI9012 (GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly) is an HKU Common Core course in the Artificial Intelligence Area of Inquiry. It explores AI as a tool for critical inquiry, design thinking, and communication across disciplines, with real-world examples from media, public systems, urban life, and sustainability. It is structured around three core pillars:\n01. Mechanics of AI\n02. Responsibility & AI\n03. Datasets & Risks of AI.';
         }
 
         return isZh
