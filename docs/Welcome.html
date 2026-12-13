@@ -1188,7 +1188,6 @@
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:7px;">
-            <span class="chat-status-3d" id="botStatus3d">● Public Syllabus Mode</span>
             <button type="button" class="chat-reset-3d" data-chat-reset>Reset</button>
           </div>
         </div>
@@ -1511,10 +1510,6 @@
             </div>
 
             <div class="flex items-center gap-2.5">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F8F8F6] border border-[#E2E6E4] font-mono-tech text-[10px] tracking-wider uppercase text-[#008B72]">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#00A888]"></span>
-                <span id="botStatusFlat">Public Syllabus Mode</span>
-              </span>
               <button type="button" data-chat-reset class="px-2.5 py-1 rounded-lg border border-[#E2E6E4] text-xs text-[#4A5954] hover:text-[#101816] hover:border-[#004B3E] transition-colors cursor-pointer">
                 Reset
               </button>
@@ -1661,11 +1656,12 @@
        UNIFIED APPLICATION SCRIPT: MODE CONTROLLER + 3D ENGINE + CHATBOT + GALLERY
        ======================================================================== -->
   <script>
-window.COURSE_AI_CONFIG = {
-  proxyUrl: 'https://ccai9012-chat.ccai9012.workers.dev',
-  kbUrl: 'course_kb.txt',
-  model: 'deepseek-chat'
-};
+    window.COURSE_AI_CONFIG = {
+      proxyUrl: 'https://ccai9012-chat.ccai9012.workers.dev',
+      kbUrl: 'course_kb.txt',
+      model: 'deepseek-chat'
+    };
+
     (function () {
       'use strict';
 
@@ -1772,8 +1768,6 @@ window.COURSE_AI_CONFIG = {
 
       var cfg = window.COURSE_AI_CONFIG || {};
       if (cfg.proxyUrl && cfg.proxyUrl.trim() !== '') {
-        document.getElementById('botStatus3d').textContent = '● DeepSeek Live';
-        document.getElementById('botStatusFlat').textContent = 'DeepSeek Live';
         if (cfg.kbUrl) {
           fetch(cfg.kbUrl).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { externalKbText = t; }).catch(function () {});
         }
@@ -2248,11 +2242,12 @@ window.COURSE_AI_CONFIG = {
 
       var MAX_WORLD_S = 3050;
       var RIBBON_HALF_W = 430;
-      var FLOOR_PITCH_DEG = 50;
+      var FLOOR_PITCH_DEG = 46;
       var FLOOR_PITCH = FLOOR_PITCH_DEG * Math.PI / 180;
-      var U_BEND = -135;
-      var CURVE_R = 420;
-      var FOCAL = 980;
+      var U_BEND = -145;
+      var CURVE_R = 410;
+      var FOCAL = 800;
+      var MODEL_SCALE = 1.24;
 
       var stageCanvas = document.getElementById('stageCanvas');
       var ctx = stageCanvas.getContext('2d');
@@ -2265,8 +2260,15 @@ window.COURSE_AI_CONFIG = {
 
       var W = window.innerWidth;
       var H = window.innerHeight;
+      var stageScale = 1;
       var targetS = 0;
       var scrollS = 0;
+
+      function computeStageScale() {
+        if (W < 920) return Math.max(0.68, Math.min(0.95, W / 1020));
+        return Math.max(0.96, Math.min(1.34, Math.min(W / 1280, H / 740)));
+      }
+      stageScale = computeStageScale();
 
       // Build 7-layer Cyberpunk Vector-Stroke SVG Monuments
       (function buildMonuments() {
@@ -2299,7 +2301,7 @@ window.COURSE_AI_CONFIG = {
 
       function sampleRibbon(u) {
         var cosP = Math.cos(FLOOR_PITCH), sinP = Math.sin(FLOOR_PITCH);
-        var y0 = 152, z0 = 0;
+        var y0 = 92, z0 = 0;
         if (u >= U_BEND) {
           return { y: y0 + u * cosP, z: z0 - u * sinP, ty: cosP, tz: -sinP, ny: -sinP, nz: -cosP, pitchDeg: FLOOR_PITCH_DEG };
         }
@@ -2322,15 +2324,18 @@ window.COURSE_AI_CONFIG = {
       function project3D(wx, wy, wz) {
         var dz = wz + FOCAL;
         if (dz < 80) return null;
-        var s = FOCAL / dz;
-        return { x: W * 0.5 + wx * s, y: H * 0.42 + wy * s, s: s, z: wz };
+        var s = (FOCAL / dz) * stageScale;
+        return { x: W * 0.5 + wx * s, y: H * 0.37 + wy * s, s: s, z: wz };
       }
 
       function projectOnFrame(frame, bx, lx, lyAlong, lzUp) {
+        var sx = lx * MODEL_SCALE;
+        var sy = lyAlong * MODEL_SCALE;
+        var sz = lzUp * MODEL_SCALE;
         return project3D(
-          bx + lx,
-          frame.y + lyAlong * frame.ty + lzUp * frame.ny,
-          frame.z + lyAlong * frame.tz + lzUp * frame.nz
+          bx + sx,
+          frame.y + sy * frame.ty + sz * frame.ny,
+          frame.z + sy * frame.tz + sz * frame.nz
         );
       }
 
@@ -2351,7 +2356,7 @@ window.COURSE_AI_CONFIG = {
       function drawSegs(frame, bx, segs, stroke, lw) {
         if (!segs.length) return;
         ctx.strokeStyle = stroke;
-        ctx.lineWidth = lw || 0.85;
+        ctx.lineWidth = lw || 0.95;
         ctx.beginPath();
         for (var i = 0; i < segs.length; i++) {
           var a = projectOnFrame(frame, bx, segs[i][0], segs[i][1], segs[i][2]);
@@ -2389,15 +2394,6 @@ window.COURSE_AI_CONFIG = {
         addCircle(w, cx + sway, cy, cz + 25, 3.4, 'XZ', 10); // head
       }
 
-      function drawTag(frame, bx, lx, ly, lz, text, col) {
-        var p = projectOnFrame(frame, bx, lx, ly, lz);
-        if (!p) return;
-        ctx.font = '500 9px "JetBrains Mono", monospace';
-        ctx.fillStyle = col;
-        ctx.textAlign = 'center';
-        ctx.fillText(text, p.x, p.y);
-      }
-
       // 20 Animated 3D Flanking CAD Models
       function drawModel(id, frame, bx, wCol, bCol, cCol, t) {
         var w = [], b = [], c = [];
@@ -2413,7 +2409,6 @@ window.COURSE_AI_CONFIG = {
             addCircle(c, -32, -8, 134, radR, 'XY', 16); // sweeping radar
             w.push([-32, -8, 122, -32, -8, 146]);
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol, 0.95); drawSegs(frame, bx, c, cCol, 0.95);
-            drawTag(frame, bx, 0, 56, 4, '28.0 m · CITY', bCol);
             break;
 
           case 2: // 2. SPECIALLY REFINED: HK Double-Decker Bus Arriving at Stop + 5 Queuing Students
@@ -2463,22 +2458,18 @@ window.COURSE_AI_CONFIG = {
               addCircle(w, busX - 18, 4, 8, 7, 'XZ', 10);  addCircle(w, busX + 18, 4, 8, 7, 'XZ', 10);
             }
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol, 0.95); drawSegs(frame, bx, c, cCol, 1.0);
-            drawTag(frame, bx, 0, 56, 4, 'HKU BUS STOP · QUEUE', cCol);
             break;
 
           case 3: // 3. Multilingual Translator Hub (4 orbiting language nodes + pulsing signal arcs)
             addBox(w, 0, 0, 0, 46, 34, 52);
             addBox(b, 0, 0, 52, 26, 18, 8);
-            var langs = ['EN', '中文', '粵語', 'हिन्दी'];
             for (var li = 0; li < 4; li++) {
               var la = t * 0.9 + li * (Math.PI * 0.5);
               var lx = Math.cos(la) * 44, ly = Math.sin(la) * 30, lz = 68 + Math.sin(t * 2 + li) * 6;
               addCircle(c, lx, ly, lz, 7, 'XY', 10);
               c.push([0, 0, 58, lx, ly, lz]);
-              drawTag(frame, bx, lx, ly, lz + 10, langs[li], li % 2 === 0 ? cCol : bCol);
             }
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
-            drawTag(frame, bx, 0, 48, 4, '4-LANG · TRANSLATOR', wCol);
             break;
 
           case 4: // 4. Desktop Computer (scrolling code lines + rising wireframe data cubes)
@@ -2494,7 +2485,6 @@ window.COURSE_AI_CONFIG = {
             var cubeZ = 56 + (t * 18 % 34);
             addBox(c, 42, -4, cubeZ, 9, 9, 9);
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
-            drawTag(frame, bx, 0, 48, 4, '0.6 m · COMPUTE', cCol);
             break;
 
           case 5: // 5. Human Relationships & Empathy Bridge (oscillating sine/heart-wave + breathing aura)
@@ -2509,7 +2499,6 @@ window.COURSE_AI_CONFIG = {
               c.push([x0, 0, 46 + Math.sin(t * 3.6 + hw * 0.7) * 9, x1, 0, 46 + Math.sin(t * 3.6 + (hw + 1) * 0.7) * 9]);
             }
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol, 0.95); drawSegs(frame, bx, c, cCol, 0.95);
-            drawTag(frame, bx, 0, 40, 4, 'EQ · RELATIONS', bCol);
             break;
 
           case 6: // 6. Wheelchair & 1:12 Accessibility Ramp (rolling up/down with spinning spoked wheels)
@@ -2524,7 +2513,6 @@ window.COURSE_AI_CONFIG = {
             });
             addBox(b, wx, 0, wz + 22, 22, 22, 3);
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
-            drawTag(frame, bx, 0, 48, 4, '0.9 m · 1:12 RAMP', cCol);
             break;
 
           case 7: // 7. Basketball Half-Court & 3D Hoop (parabolic shot + net ripple)
@@ -2541,7 +2529,6 @@ window.COURSE_AI_CONFIG = {
             var netSway = bt > 0.82 ? Math.sin(t * 24) * 3 : 0;
             c.push([-6, -28, 62, -3 + netSway, -28, 48], [6, -28, 62, 3 + netSway, -28, 48]);
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol, 1.0); drawSegs(frame, bx, c, cCol);
-            drawTag(frame, bx, 0, 58, 4, '3.05 m · COURT', bCol);
             break;
 
           case 8: // 8. Interior Furniture Layout (rotating desk chair + sweeping daylight sun-rays)
@@ -2553,7 +2540,6 @@ window.COURSE_AI_CONFIG = {
             var sunX = -32 + ((Math.sin(t * 0.8) + 1) * 0.5) * 64;
             c.push([sunX, -42, 46, sunX - 18, 22, 0], [sunX + 14, -42, 46, sunX - 4, 22, 0]);
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
-            drawTag(frame, bx, 0, 54, 4, '4.8 m · INTERIOR', wCol);
             break;
 
           case 9: // 9. Delivery Scooter & Takeaway Box (cruising + spinning wheels + route pings)
@@ -2566,7 +2552,6 @@ window.COURSE_AI_CONFIG = {
             addCircle(c, 42, 26, 6, pingR, 'XY', 12);
             c.push([-48, 26, 4, 0, 26, 22], [0, 26, 22, 42, 26, 6]);
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
-            drawTag(frame, bx, 0, 46, 4, '1.8 m · DELIVERY', bCol);
             break;
 
           case 10: // 10. ECG Healthcare Monitor (live scrolling PQRST heartbeat)
@@ -2581,7 +2566,6 @@ window.COURSE_AI_CONFIG = {
               c.push([ex0, 6, ez0, ex1, 6, ez1]);
             }
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol, 1.0);
-            drawTag(frame, bx, 0, 38, 4, '72 BPM · HEALTH', cCol);
             break;
 
           case 11: // 11. Sham Shui Po Market Canopy (swaying lanterns + walking shoppers)
@@ -2593,7 +2577,6 @@ window.COURSE_AI_CONFIG = {
             var walkX = -38 + ((t * 16) % 76);
             addStudent(w, b, walkX, 20, 0, Math.sin(t * 5));
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
-            drawTag(frame, bx, 0, 48, 4, '3.2 m · MARKET', cCol);
             break;
 
           case 12: // 12. Neural Torus (dual-axis rotation + signal pulses)
@@ -2609,7 +2592,6 @@ window.COURSE_AI_CONFIG = {
             var pa = t * 2.6;
             addCircle(c, (R + r) * Math.cos(pa), (R + r) * Math.sin(pa), 42, 5, 'XY', 8);
             drawSegs(frame, bx, w, wCol, 0.75); drawSegs(frame, bx, c, cCol, 1.0);
-            drawTag(frame, bx, 0, 48, 4, '128 dims · NEURAL', cCol);
             break;
 
           case 13: // 13. LIDAR Drone (hover bob + fast spinning rotors + sweeping ground laser grid)
@@ -2624,7 +2606,6 @@ window.COURSE_AI_CONFIG = {
             var swp = Math.sin(t * 2) * 14;
             c.push([0,0,46 + bob, -34 + swp,-24,0], [0,0,46 + bob, 34 + swp,-24,0], [0,0,46 + bob, 34 + swp,24,0], [0,0,46 + bob, -34 + swp,24,0]);
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
-            drawTag(frame, bx, 0, 46, 4, '1.2 m · LIDAR UAV', cCol);
             break;
 
           case 14: // 14. Wind Turbine & Eco-Dome (rotating 3-blade turbine + expanding energy rings)
@@ -2637,7 +2618,6 @@ window.COURSE_AI_CONFIG = {
             addCircle(b, 26, 0, 14, 22, 'XY', 12);
             addCircle(c, 26, 0, 4, 18 + (t * 18 % 28), 'XY', 14);
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol, 0.95);
-            drawTag(frame, bx, 0, 48, 4, '18.0 m · SDG 07', cCol);
             break;
 
           case 15: // 15. Autonomous Shuttle (gliding pod + oscillating front LIDAR fan)
@@ -2649,7 +2629,6 @@ window.COURSE_AI_CONFIG = {
               c.push([sp + 18, 0, 18, sp + 18 + Math.cos(fa) * 30, Math.sin(fa) * 30, 8]);
             }
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
-            drawTag(frame, bx, 0, 46, 4, '4.5 m · SHUTTLE', bCol);
             break;
 
           case 16: // 16. Music Synthesizer (bouncing EQ bars + alternating pressed keys)
@@ -2660,7 +2639,6 @@ window.COURSE_AI_CONFIG = {
               addBox(c, -42 + fb * 12, -24, 0, 7, 7, fh);
             }
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, c, cCol);
-            drawTag(frame, bx, 0, 48, 4, '440 Hz · SYNTH', cCol);
             break;
 
           case 17: // 17. Cinema Camera Rig (panning lens + counter-rotating twin film reels)
@@ -2672,7 +2650,6 @@ window.COURSE_AI_CONFIG = {
             var pan = Math.sin(t * 1.4) * 6;
             addBox(c, 46, pan, 18, 4, 30, 28);
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
-            drawTag(frame, bx, 0, 46, 4, '24 fps · MEDIA', bCol);
             break;
 
           case 18: // 18. Spiral Staircase (luminous beacon climbing helical steps)
@@ -2685,7 +2662,6 @@ window.COURSE_AI_CONFIG = {
             var ba2 = bt2 * 14 * 0.52, bz2 = bt2 * 81;
             addCircle(c, Math.cos(ba2) * 24, Math.sin(ba2) * 24, bz2 + 6, 6, 'XY', 10);
             drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol, 1.0);
-            drawTag(frame, bx, 0, 48, 4, '6.4 m · HELIX', wCol);
             break;
 
           case 19: // 19. 4D Tesseract (smooth 4D hypercube XW/YW rotation projection)
@@ -2702,7 +2678,6 @@ window.COURSE_AI_CONFIG = {
             addRotCube(c, 42, 52);
             addRotCube(b, 20 + Math.sin(t * 1.6) * 5, 52);
             drawSegs(frame, bx, c, cCol); drawSegs(frame, bx, b, bCol);
-            drawTag(frame, bx, 0, 44, 4, '4D · TESSERACT', bCol);
             break;
 
           case 20: // 20. Global Climate Sphere (rotating Earth + orbiting satellite & trail)
@@ -2716,7 +2691,6 @@ window.COURSE_AI_CONFIG = {
             addBox(b, ox, oy, zc2 + 10, 9, 9, 5);
             addCircle(c, 0, 0, zc2 + 10, 50, 'XY', 20);
             drawSegs(frame, bx, w, wCol, 0.8); drawSegs(frame, bx, c, cCol, 0.8); drawSegs(frame, bx, b, bCol, 1.0);
-            drawTag(frame, bx, 0, 48, 4, 'SDG 11 · GLOBAL', cCol);
             break;
         }
       }
@@ -2739,7 +2713,7 @@ window.COURSE_AI_CONFIG = {
         ctx.stroke();
 
         // 140 High-Resolution Quads along sampleRibbon(u)
-        var uStart = -1120, uEnd = 520, quadCount = 140;
+        var uStart = -1200, uEnd = 560, quadCount = 148;
         var du = (uEnd - uStart) / quadCount;
 
         for (var i = 0; i < quadCount; i++) {
@@ -2815,16 +2789,16 @@ window.COURSE_AI_CONFIG = {
 
         // 20 Continuous Flanking Animated CAD Wireframe Models
         if (W >= 920) {
-          var flankX = RIBBON_HALF_W + 132;
+          var flankX = RIBBON_HALF_W + 136;
           for (var m = 0; m < FLANK_PARADE.length; m++) {
             var item = FLANK_PARADE[m];
             var uM = item.s - scrollS;
-            if (uM < -860 || uM > 470) continue;
+            if (uM < -880 || uM > 490) continue;
             var fm = sampleRibbon(uM);
-            var fade = Math.max(0, Math.min(0.92, 1 - Math.abs(uM + 120) / 760));
-            var wCol = 'rgba(240, 248, 245, ' + (fade * 0.78).toFixed(3) + ')';
-            var bCol = 'rgba(182, 147, 86, ' + (fade * 0.92).toFixed(3) + ')';
-            var cCol = 'rgba(0, 229, 195, ' + (fade * 0.86).toFixed(3) + ')';
+            var fade = Math.max(0, Math.min(0.95, 1 - Math.abs(uM + 120) / 780));
+            var wCol = 'rgba(240, 248, 245, ' + (fade * 0.84).toFixed(3) + ')';
+            var bCol = 'rgba(182, 147, 86, ' + (fade * 0.95).toFixed(3) + ')';
+            var cCol = 'rgba(0, 229, 195, ' + (fade * 0.90).toFixed(3) + ')';
             drawModel(item.id, fm, item.side * flankX, wCol, bCol, cCol, nowSec);
           }
         }
@@ -2935,6 +2909,7 @@ window.COURSE_AI_CONFIG = {
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         W = window.innerWidth;
         H = window.innerHeight;
+        stageScale = computeStageScale();
         stageCanvas.width = Math.floor(W * dpr);
         stageCanvas.height = Math.floor(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
