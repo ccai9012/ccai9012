@@ -5,36 +5,30 @@ from pathlib import Path
 
 DOCS_DIR = Path("docs")
 OUTPUT_FILE = DOCS_DIR / "course_kb.txt"
-EXTRA_KB_FILE = DOCS_DIR / "course_kb_extra.txt"  # 可选：手动补充的额外 FAQ
+EXTRA_KB_FILE = DOCS_DIR / "course_kb_extra.txt"
 
-# 1. 页面白名单：只抓取明确公开的课程页面（绝不扫描未列入的内部文件）
+# (标题, 相对路径, 单页字符上限)
 WHITELIST_PAGES = [
-    ("Course Hub Overview", "index.html"),
-    ("Course Plan & Timetable", "timetable.html"),
-    ("Assessment Breakdown", "Assessment.html"),
-    ("A.0 Applied Exercise", "a0_overview.html"),
-    ("A.1 Case Study", "casestudy.html"),
-    ("A.2 Course Project", "course_project.html"),
-    ("Pillar I - Mechanics of AI", "pi_mechanics.html"),
-    ("Pillar II - Responsibility & AI", "pii_responsibility.html"),
-    ("Pillar III - Datasets & Risks", "piii_data_and_risks.html"),
-    ("Reading Materials", "reading_material.html"),
-    ("Installation Guide", "installation.html"),
-    ("Starter Kits", "starter_kits/index.html"),
-    ("Datasets Reference", "datasets.html"),
+    ("Course Hub Overview", "index.html", 1200),
+    ("Course Plan & Timetable", "timetable.html", 1800),
+    ("Assessment Breakdown", "Assessment.html", 2200),
+    ("A.0 Applied Exercise", "a0_overview.html", 3400),
+    ("A.1 Case Study", "casestudy.html", 3800),
+    ("A.2 Course Project", "course_project.html", 3800),
+    ("Pillar I - Mechanics of AI", "pi_mechanics.html", 2400),
+    ("Pillar II - Responsibility & AI", "pii_responsibility.html", 1800),
+    ("Pillar III - Datasets & Risks", "piii_data_and_risks.html", 2600),
+    ("Reading Materials", "reading_material.html", 2200),
+    ("Installation Guide (Summary)", "installation.html", 600),
+    ("Starter Kits", "starter_kits/index.html", 1800),
+    ("Datasets Reference", "datasets.html", 1800),
 ]
 
-# 2. 字数上限控制：防止单个超长页面（如数据集列表）挤占其他页面的上下文
-MAX_PAGE_CHARS = 3000
-MAX_TOTAL_CHARS = 28000
-
-# 3. 如需强制脱敏特定人名或关键词，可填入下方列表（不区分大小写）
-REDACT_TERMS = [
-    # "Example Name",
-]
+MAX_TOTAL_CHARS = 29000
+REDACT_TERMS = []
 
 SKIP_TAGS = {"script", "style", "noscript", "svg", "nav", "header", "footer", "iframe"}
-BLOCK_TAGS = {"p", "div", "section", "article", "tr", "br", "dt", "dd", "blockquote"}
+BLOCK_TAGS = {"p", "div", "section", "article", "br", "dt", "dd", "blockquote"}
 HEADING_TAGS = {"h1", "h2", "h3", "h4"}
 
 
@@ -42,6 +36,7 @@ class CleanTextExtractor(HTMLParser):
     def __init__(self):
         super().__init__()
         self.skip_depth = 0
+        self.in_row = False
         self.chunks = []
 
     def handle_starttag(self, tag, attrs):
@@ -55,10 +50,11 @@ class CleanTextExtractor(HTMLParser):
             self.chunks.append("\n## ")
         elif t == "li":
             self.chunks.append("\n- ")
-        elif t in BLOCK_TAGS:
+        elif t == "tr":
+            self.in_row = True
+            self.chunks.append("\n| ")
+        elif t in BLOCK_TAGS and not self.in_row:
             self.chunks.append("\n")
-        elif t in {"td", "th"}:
-            self.chunks.append(" | ")
 
     def handle_endtag(self, tag):
         t = tag.lower()
@@ -67,53 +63,74 @@ class CleanTextExtractor(HTMLParser):
             return
         if self.skip_depth > 0:
             return
-        if t in HEADING_TAGS or t in BLOCK_TAGS:
+        if t == "tr":
+            self.in_row = False
+            self.chunks.append("\n")
+        elif t in {"td", "th"}:
+            self.chunks.append(" | ")
+        elif (t in HEADING_TAGS or t in BLOCK_TAGS) and not self.in_row:
             self.chunks.append("\n")
 
     def handle_data(self, data):
         if self.skip_depth == 0:
-            self.chunks.append(data)
+            cleaned = re.sub(r"\s+", " ", data) if self.in_row else data
+            self.chunks.append(cleaned)
 
     def get_text(self):
         raw = html.unescape("".join(self.chunks))
         lines = []
         for line in raw.splitlines():
-            cleaned = re.sub(r"\s+", " ", line).strip(" |")
-            if cleaned:
-                lines.append(cleaned)
+            cleaned = re.sub(r"[ \t]+", " ", line).strip()
+            if cleaned in {"|", "-", "—"}:
+                continue
+            lines.append(cleaned)
         return "\n".join(lines)
 
 
-def sanitize_text(text: str) -> str:
-    # 屏蔽所有邮箱地址
+def sanitize_text(text: str, rel_path: str = "") -> str:
+    # 1. 剔除临时展示教室公告与学期内部提醒区块
     text = re.sub(
-        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
-        "[REDACTED_EMAIL]",
-        text,
-    )
-    # 屏蔽 Google Forms / Sheets 与 Moodle 内部直链
-    text = re.sub(
-        r"https?://(?:docs\.google\.com/(?:forms|spreadsheets)|forms\.gle|moodle\.hku\.hk)[^\s)\"<>]*",
-        "[INTERNAL_LINK_CHECK_MOODLE]",
+        r"##\s*Final project presentation venues[\s\S]*?(?=\n##\s+|$)",
+        "",
         text,
         flags=re.IGNORECASE,
     )
-    # 屏蔽自定义敏感词
+    if rel_path == "index.html":
+        text = re.sub(
+            r"⚠️\s*Coursework Reminder[\s\S]*$",
+            "",
+            text,
+        )
+
+    # 2. 清理无 URL 的裸占位符（防止模型原样复读 "[link]"）
+    text = re.sub(r"\s*\[(?:link|here)\]\.?", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"Source Article:\s*\|\s*File Upload:", "", text, flags=re.IGNORECASE)
+
+    # 3. 屏蔽邮箱与内部表单链接
+    text = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "[REDACTED_EMAIL]", text)
+    text = re.sub(
+        r"https?://(?:docs\.google\.com/(?:forms|spreadsheets)|forms\.gle|moodle\.hku\.hk)[^\s)\"<>]*",
+        "[CHECK_HKU_MOODLE]",
+        text,
+        flags=re.IGNORECASE,
+    )
     for term in REDACT_TERMS:
         if term.strip():
             text = re.sub(re.escape(term), "[REDACTED]", text, flags=re.IGNORECASE)
-    # 合并多余空行
+
+    # 4. 统一替换 em-dash，避免带偏 Chatbot 风格约束
+    text = text.replace("—", " - ")
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
 
 
-def extract_html(path: Path) -> str:
+def extract_html(path: Path, rel_path: str, max_chars: int) -> str:
     content = path.read_text(encoding="utf-8", errors="ignore")
     parser = CleanTextExtractor()
     parser.feed(content)
-    text = sanitize_text(parser.get_text())
-    if len(text) > MAX_PAGE_CHARS:
-        text = text[:MAX_PAGE_CHARS].rsplit("\n", 1)[0] + "\n[...truncated; see course website page for full list]"
+    text = sanitize_text(parser.get_text(), rel_path=rel_path)
+    if len(text) > max_chars:
+        text = text[:max_chars].rsplit("\n", 1)[0] + "\n[...see full page in Course Pages menu]"
     return text
 
 
@@ -122,31 +139,30 @@ def main():
         "=== CCAI9012 Public Course Knowledge Base (Auto-Generated) ===",
         "[Privacy & Internal Logistics Policy]\n"
         "- Never disclose personal names, emails, internal forms, grades, or attendance logs.\n"
-        "- Direct students to HKU Moodle for official internal announcements, sign-ups, and grades.",
+        "- Direct students to HKU Moodle for official internal announcements, sign-ups, deadlines, and grades.",
     ]
 
-    # 如果 docs/course_kb_extra.txt 存在，优先合并到最前面（方便放纯手写 FAQ）
     if EXTRA_KB_FILE.exists():
         extra = sanitize_text(EXTRA_KB_FILE.read_text(encoding="utf-8", errors="ignore"))
         if extra:
-            sections.append(f"[Additional Course Notes]\n{extra}")
+            sections.append(extra)
 
-    for title, rel_path in WHITELIST_PAGES:
+    for title, rel_path, limit in WHITELIST_PAGES:
         file_path = DOCS_DIR / rel_path
         if not file_path.exists():
-            print(f"Skip missing file: {file_path}")
+            print(f"SKIP (not found): {file_path}")
             continue
-        body = extract_html(file_path)
+        body = extract_html(file_path, rel_path, limit)
         if body:
             sections.append(f"[{title} ({rel_path})]\n{body}")
-            print(f"Included {rel_path}: {len(body)} chars")
+            print(f"OK {rel_path}: {len(body)} chars (limit {limit})")
 
     full_kb = "\n\n".join(sections)
     if len(full_kb) > MAX_TOTAL_CHARS:
         full_kb = full_kb[:MAX_TOTAL_CHARS].rsplit("\n", 1)[0]
 
     OUTPUT_FILE.write_text(full_kb + "\n", encoding="utf-8")
-    print(f"Successfully generated {OUTPUT_FILE} ({len(full_kb)} chars total)")
+    print(f"Generated {OUTPUT_FILE}: {len(full_kb)} chars total")
 
 
 if __name__ == "__main__":
