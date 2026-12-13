@@ -8,23 +8,36 @@
   <!-- Google Fonts: Newsreader (Editorial Serif), Inter (UI Sans), JetBrains Mono (Technical Meta) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN -->
+  <!-- Tailwind CSS CDN (Used for Flat Mode Editorial Fidelity) -->
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
+    /* ==========================================================================
+       SHARED DESIGN TOKENS
+       ========================================================================== */
     :root {
+      --void: #050E0C;
       --hku-emerald: #004B3E;
       --hku-obsidian: #061F1A;
       --hku-green: #008B72;
       --hku-green-bright: #00A888;
+      --hku-cyan: #00E5C3;
+      --hku-mint: #7FFFD4;
       --hku-brass: #B69356;
+      --hku-brass-bright: #DFC086;
       --gallery-ivory: #F8F8F6;
       --pure-white: #FFFFFF;
       --ink-primary: #101816;
       --ink-muted: #4A5954;
-      --hairline: #E2E6E4;
+      --hairline-light: #E2E6E4;
+      --hairline: rgba(255, 255, 255, 0.16);
+      --hairline-soft: rgba(255, 255, 255, 0.09);
+      --hairline-strong: rgba(255, 255, 255, 0.28);
+      --ink-3d: #F4F8F6;
+      --ink-3d-soft: #CBE0D9;
+      --ink-3d-muted: #8AA89F;
       --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -33,21 +46,705 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: var(--gallery-ivory);
-      color: var(--ink-primary);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
 
-    body {
+    body[data-mode="3d"] {
+      background-color: var(--void);
+      color: var(--ink-3d);
+      overflow-x: hidden;
+    }
+
+    body[data-mode="flat"] {
+      background-color: var(--gallery-ivory);
+      color: var(--ink-primary);
       overflow-x: clip;
     }
+
+    body[data-mode="3d"] #view3d { display: block; }
+    body[data-mode="3d"] #viewFlat { display: none; }
+    body[data-mode="flat"] #view3d { display: none; }
+    body[data-mode="flat"] #viewFlat { display: block; }
 
     .font-serif-editorial { font-family: 'Newsreader', Georgia, serif; }
     .font-mono-tech { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
 
-    /* 1. ADAPTIVE STICKY GLASS NAVBAR */
+    /* ==========================================================================
+       MODE 1: 3D CYCLORAMA RIBBON STYLES (#view3d)
+       ========================================================================== */
+    #scrollRunway {
+      position: relative;
+      width: 1px;
+      height: 4400px;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    #stageCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      display: block;
+      pointer-events: none;
+    }
+
+    #leaderSvg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 45;
+      pointer-events: none;
+    }
+
+    .nav-3d {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      z-index: 80;
+      background: rgba(5, 14, 12, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--hairline-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      gap: 14px;
+    }
+
+    .brand-3d {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink-3d);
+      white-space: nowrap;
+    }
+
+    .brand-3d-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-3d-bar {
+      width: 1px;
+      height: 14px;
+      background: var(--hku-brass);
+    }
+
+    .brand-3d-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      color: var(--ink-3d-soft);
+    }
+
+    .nav-3d-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .coord-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--hku-brass-bright);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline-soft);
+      background: rgba(255, 255, 255, 0.03);
+      white-space: nowrap;
+    }
+
+    /* Shared Compact Mode Switcher Pill ([3D] [Flat]) */
+    .mode-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.68);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-editorial);
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover { color: #FFFFFF; }
+
+    .mode-btn.is-active {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+    }
+
+    /* Flat Navbar Mode Switcher adaptation when scrolled */
+    .site-nav.is-scrolled .mode-switch {
+      border-color: var(--hairline-light);
+      background: rgba(0, 75, 62, 0.06);
+    }
+
+    .site-nav.is-scrolled .mode-btn {
+      color: var(--ink-muted);
+    }
+
+    .site-nav.is-scrolled .mode-btn.is-active {
+      background: var(--hku-emerald);
+      color: #FFFFFF;
+    }
+
+    .nav-3d-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dropdown-3d { position: relative; }
+
+    .dropdown-3d-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--hairline);
+      color: var(--ink-3d-soft);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .dropdown-3d-btn:hover { border-color: var(--hairline-strong); color: #FFFFFF; }
+
+    .dropdown-3d-panel {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      width: 248px;
+      background: rgba(6, 15, 13, 0.97);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 10px;
+      padding: 8px 0;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(6px);
+      transition: all 0.22s var(--ease-editorial);
+      max-height: 74vh;
+      overflow-y: auto;
+    }
+
+    .dropdown-3d.is-open .dropdown-3d-panel,
+    .dropdown-3d:hover .dropdown-3d-panel {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-3d-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      color: var(--hku-brass);
+      padding: 6px 14px;
+      border-bottom: 1px solid var(--hairline-soft);
+      margin-bottom: 4px;
+    }
+
+    .dropdown-3d-panel a {
+      display: block;
+      padding: 7px 14px;
+      color: var(--ink-3d-soft);
+      text-decoration: none;
+      font-size: 12.5px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .dropdown-3d-panel a:hover { background: rgba(255, 255, 255, 0.07); color: #FFFFFF; }
+    .dropdown-3d-sep { height: 1px; background: var(--hairline-soft); margin: 4px 0; }
+
+    .hub-cta-3d {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1.5px solid var(--hku-brass);
+      background: rgba(182, 147, 86, 0.15);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 0 0 1px rgba(182, 147, 86, 0.24), 0 0 18px rgba(182, 147, 86, 0.28);
+      transition: all 0.25s var(--ease-editorial);
+      white-space: nowrap;
+    }
+
+    .hub-cta-3d:hover {
+      background: var(--hku-brass);
+      color: #061410;
+      border-color: var(--hku-brass-bright);
+      box-shadow: 0 0 24px rgba(182, 147, 86, 0.48);
+    }
+
+    /* Fixed Left Chapter Rail */
+    .chapter-rail {
+      position: fixed;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .rail-item {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--ink-3d-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      text-align: left;
+      transition: color 0.22s ease;
+    }
+
+    .rail-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      border: 1px solid var(--ink-3d-muted);
+      background: transparent;
+      transition: all 0.25s var(--ease-editorial);
+      flex-shrink: 0;
+    }
+
+    .rail-item:hover, .rail-item.is-active { color: #FFFFFF; }
+
+    .rail-item.is-active .rail-dot {
+      background: var(--hku-cyan);
+      border-color: var(--hku-cyan);
+      box-shadow: 0 0 10px rgba(0, 229, 195, 0.85);
+      transform: scale(1.25);
+    }
+
+    /* Articulated Surface-Conforming Blueprint Sub-Bands */
+    #ribbonDomLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ribbon-band {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 790px;
+      max-width: 92vw;
+      padding: 16px 24px 18px;
+      border-radius: 2px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      border-left: 1px solid rgba(255, 255, 255, 0.07);
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.03);
+      box-shadow: none;
+      transform-origin: 50% 50%;
+      will-change: transform, opacity;
+      pointer-events: auto;
+    }
+
+    .ribbon-band::before,
+    .ribbon-band::after {
+      content: '+';
+      position: absolute;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      line-height: 1;
+      color: rgba(182, 147, 86, 0.72);
+      pointer-events: none;
+    }
+    .ribbon-band::before { top: -6px; left: -4px; }
+    .ribbon-band::after { bottom: -6px; right: -4px; }
+
+    .band-dim-tag {
+      position: absolute;
+      right: 10px;
+      bottom: -14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      letter-spacing: 0.1em;
+      color: rgba(255, 255, 255, 0.34);
+      pointer-events: none;
+    }
+
+    .monument-anchor {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 790px;
+      max-width: 92vw;
+      pointer-events: none;
+      transform-origin: 50% 100%;
+      will-change: transform, opacity;
+      z-index: 28;
+    }
+
+    .monument-svg {
+      display: block;
+      width: 100%;
+      height: 82px;
+      overflow: visible;
+    }
+
+    /* 3D Ribbon Inner Typography & Components */
+    .eyebrow-3d {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--hku-brass-bright);
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hero-title-3d {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 40px;
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+      color: #FFFFFF;
+    }
+
+    .lead-copy-3d {
+      font-size: 13.5px;
+      line-height: 1.56;
+      color: var(--ink-3d-soft);
+      font-weight: 300;
+      margin: 0 0 14px;
+    }
+
+    .action-row-3d {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .pill-ghost-3d {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.05);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-editorial);
+    }
+
+    .pill-ghost-3d:hover {
+      border-color: var(--hku-cyan);
+      background: rgba(0, 229, 195, 0.14);
+    }
+
+    .meta-grid-3d {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--hairline-soft);
+      background: rgba(4, 14, 12, 0.24);
+    }
+
+    .meta-cell-3d {
+      padding: 11px 12px;
+      border-right: 1px solid var(--hairline-soft);
+    }
+    .meta-cell-3d:last-child { border-right: none; }
+
+    .meta-k-3d {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      color: var(--hku-brass-bright);
+      margin-bottom: 4px;
+    }
+
+    .meta-v-3d {
+      font-size: 12px;
+      line-height: 1.38;
+      color: #FFFFFF;
+      font-weight: 300;
+    }
+
+    .pillars-grid-3d {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .plinth-card-3d {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--ink-3d);
+      padding: 14px 15px;
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+      background: rgba(4, 18, 18, 0.26);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .plinth-card-3d:hover {
+      border-color: var(--hku-cyan);
+      background: rgba(0, 229, 195, 0.08);
+    }
+
+    .themes-bar-3d {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .theme-item-3d {
+      padding: 10px 12px;
+      border: 1px solid var(--hairline-soft);
+      background: rgba(4, 14, 14, 0.24);
+    }
+
+    /* 3D Chatbot UI */
+    .chat-head-3d {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--hairline-soft);
+    }
+
+    .chat-avatar-3d {
+      width: 28px;
+      height: 28px;
+      border-radius: 2px;
+      background: rgba(0, 75, 62, 0.85);
+      border: 1px solid var(--hku-brass);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 600;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .chat-status-3d {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border: 1px solid var(--hairline-soft);
+      background: rgba(0, 229, 195, 0.08);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--hku-cyan);
+    }
+
+    .chat-reset-3d {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--hairline);
+      color: var(--ink-3d-soft);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 4px 10px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .chat-reset-3d:hover { border-color: var(--hku-brass); color: #FFFFFF; }
+
+    .chat-messages-3d {
+      height: 155px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    }
+
+    .msg-row-bot-3d { display: flex; align-items: flex-start; gap: 8px; }
+    .msg-row-user-3d { display: flex; justify-content: flex-end; }
+
+    .msg-bubble-bot-3d {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+      padding: 8px 11px;
+      color: var(--ink-3d);
+      max-width: 88%;
+      white-space: pre-line;
+    }
+
+    .msg-bubble-user-3d {
+      background: rgba(0, 75, 62, 0.72);
+      border: 1px solid rgba(0, 229, 195, 0.45);
+      border-radius: 2px;
+      padding: 7px 11px;
+      color: #FFFFFF;
+      max-width: 82%;
+    }
+
+    .chip-row-3d { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+
+    .quick-chip-3d {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink-3d-soft);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quick-chip-3d:hover { border-color: var(--hku-cyan); color: #FFFFFF; }
+
+    .chat-form-3d { display: flex; gap: 8px; }
+
+    .chat-input-3d {
+      flex: 1;
+      background: rgba(4, 10, 18, 0.45);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 2px;
+      padding: 9px 12px;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .chat-input-3d:focus { border-color: var(--hku-cyan); }
+
+    .chat-send-3d {
+      appearance: none;
+      border: 1px solid var(--hku-cyan);
+      background: rgba(0, 75, 62, 0.78);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 9px 16px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .chat-send-3d:hover { background: var(--hku-green); }
+
+    /* 3D Gallery UI */
+    .gal-tabs-3d { display: flex; flex-wrap: wrap; gap: 14px; }
+
+    .gal-tab-3d {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 4px 0 6px;
+      font-size: 12.5px;
+      color: var(--ink-3d-muted);
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s ease;
+    }
+
+    .gal-tab-3d:hover { color: #FFFFFF; }
+    .gal-tab-3d.is-active { color: var(--hku-cyan); font-weight: 500; }
+    .gal-tab-3d.is-active::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 2px;
+      background: var(--hku-cyan);
+    }
+
+    .gal-grid-3d {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .gal-card-3d {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+      background: rgba(12, 6, 18, 0.42);
+      overflow: hidden;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink-3d);
+      transition: border-color 0.2s ease;
+    }
+
+    .gal-card-3d:hover { border-color: var(--hku-cyan); }
+
+    .cw-grid-3d {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .cw-cell-3d {
+      padding: 10px 12px;
+      border: 1px solid var(--hairline-soft);
+      background: rgba(5, 16, 13, 0.34);
+    }
+
+    /* ==========================================================================
+       MODE 2: FLAT EDITORIAL STYLES (#viewFlat — Exact Welcome_2.html Fidelity)
+       ========================================================================== */
     .site-nav {
       position: fixed;
       top: 0;
@@ -72,7 +769,7 @@
       background: rgba(248, 248, 246, 0.92);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline-light);
       color: var(--hku-emerald);
     }
 
@@ -97,13 +794,8 @@
       transition: transform 0.35s var(--ease-editorial);
     }
 
-    .site-nav.is-scrolled .nav-link::after {
-      background-color: var(--hku-green);
-    }
-
-    .nav-link:hover::after {
-      transform: scaleX(1);
-    }
+    .site-nav.is-scrolled .nav-link::after { background-color: var(--hku-green); }
+    .nav-link:hover::after { transform: scaleX(1); }
 
     .nav-cta-btn {
       background: var(--gallery-ivory);
@@ -131,7 +823,6 @@
       border-color: #D4B475;
     }
 
-    /* Dropdown Menu */
     .dropdown-panel {
       opacity: 0;
       visibility: hidden;
@@ -146,7 +837,6 @@
       transform: translateY(0);
     }
 
-    /* 2. CINEMATIC HERO & SUBTLE ARCHITECTURAL AMBIENCE */
     .hero-section {
       position: relative;
       min-height: 92vh;
@@ -190,13 +880,6 @@
       pointer-events: none;
     }
 
-    /* 3. FAIL-SAFE VISIBLE SECTIONS */
-    .reveal {
-      opacity: 1;
-      transform: none;
-      transition: opacity 0.65s var(--ease-editorial), transform 0.65s var(--ease-editorial);
-    }
-
     .editorial-link {
       position: relative;
       display: inline-flex;
@@ -221,34 +904,14 @@
       transition: transform 0.35s var(--ease-editorial);
     }
 
-    .editorial-link:hover::after {
-      transform: scaleX(1);
-    }
+    .editorial-link:hover::after { transform: scaleX(1); }
 
-    /* 4. COURSE AI CHAT INTERFACE */
-    .chat-messages {
+    .chat-messages-flat {
       scrollbar-width: thin;
       scrollbar-color: #D1D9D6 transparent;
     }
 
-    @keyframes dotBounce {
-      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
-      40% { transform: scale(1); opacity: 1; }
-    }
-
-    .typing-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 9999px;
-      background-color: var(--hku-green);
-      display: inline-block;
-      animation: dotBounce 1.2s infinite ease-in-out both;
-    }
-    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
-
-    /* 5. CURATED GALLERY & LIGHTBOX */
-    .gallery-tab {
+    .gallery-tab-flat {
       position: relative;
       padding: 0.75rem 0;
       font-size: 0.875rem;
@@ -258,13 +921,13 @@
       white-space: nowrap;
     }
 
-    .gallery-tab:hover { color: var(--ink-primary); }
-    .gallery-tab.is-active {
+    .gallery-tab-flat:hover { color: var(--ink-primary); }
+    .gallery-tab-flat.is-active {
       color: var(--hku-emerald);
       font-weight: 500;
     }
 
-    .gallery-tab::after {
+    .gallery-tab-flat::after {
       content: '';
       position: absolute;
       left: 0;
@@ -277,23 +940,19 @@
       transition: transform 0.35s var(--ease-editorial);
     }
 
-    .gallery-tab.is-active::after {
-      transform: scaleX(1);
-    }
+    .gallery-tab-flat.is-active::after { transform: scaleX(1); }
 
-    .gallery-card-media {
-      transition: transform 0.55s var(--ease-editorial);
-    }
+    .gallery-card-media { transition: transform 0.55s var(--ease-editorial); }
+    .gallery-card:hover .gallery-card-media { transform: scale(1.035); }
 
-    .gallery-card:hover .gallery-card-media {
-      transform: scale(1.035);
-    }
-
+    /* ==========================================================================
+       SHARED IN-PAGE LIGHTBOX MODAL (NO GOOGLE DRIVE REDIRECT)
+       ========================================================================== */
     .lightbox-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 90;
-      background: rgba(6, 31, 26, 0.9);
+      z-index: 120;
+      background: rgba(6, 31, 26, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       opacity: 0;
@@ -305,378 +964,665 @@
       opacity: 1;
       pointer-events: auto;
     }
+
+    @media (max-width: 1120px) {
+      .chapter-rail, #leaderSvg, .coord-pill { display: none; }
+    }
+
+    @media (max-width: 780px) {
+      .meta-grid-3d, .pillars-grid-3d, .themes-bar-3d, .gal-grid-3d, .cw-grid-3d {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .dropdown-3d { display: none; }
+      .nav-3d { padding: 0 14px; }
+      .hero-title-3d { font-size: 30px; }
+    }
   </style>
 </head>
-<body>
+<body data-mode="3d">
 
-  <!-- STICKY ADAPTIVE NAVIGATION BAR -->
-  <header id="siteNav" class="site-nav">
-    <div class="max-w-7xl mx-auto w-full px-5 sm:px-8 flex items-center justify-between gap-4">
-      <a href="#overview" class="flex items-center gap-2.5 group" aria-label="CCAI9012 Cover Home">
-        <span class="font-serif-editorial text-xl font-medium tracking-tight">CCAI9012</span>
-        <span class="h-4 w-px bg-[#B69356]"></span>
-        <span class="font-mono-tech text-[11px] tracking-[0.16em] uppercase opacity-85">HKU</span>
+  <!-- ========================================================================
+       VIEW 1: 3D CURVED CYCLORAMA RIBBON EXPERIENCE (#view3d)
+       ======================================================================== -->
+  <div id="view3d">
+    <div id="scrollRunway" aria-hidden="true"></div>
+    <canvas id="stageCanvas" aria-hidden="true"></canvas>
+
+    <svg id="leaderSvg" aria-hidden="true">
+      <path id="leaderPath" d="" fill="none" stroke="rgba(182,147,86,0.62)" stroke-width="1" stroke-dasharray="3 3" />
+      <circle id="leaderDot" cx="0" cy="0" r="3" fill="#00E5C3" opacity="0" />
+    </svg>
+
+    <!-- 3D Fixed Glass Navbar -->
+    <header class="nav-3d">
+      <a href="#overview3d" class="brand-3d" id="brandHome3d">
+        <span class="brand-3d-title">CCAI9012</span>
+        <span class="brand-3d-bar"></span>
+        <span class="brand-3d-sub">HKU</span>
       </a>
 
-      <nav class="hidden md:flex items-center gap-7" aria-label="Primary Navigation">
-        <a href="#overview" class="nav-link">Overview</a>
-        <a href="#assistant" class="nav-link">Course AI</a>
-        <a href="#gallery" class="nav-link">Gallery</a>
+      <div class="nav-3d-center">
+        <div class="coord-pill" id="coordPill">POS 0000 · OVERVIEW</div>
+        <div class="mode-switch" role="group" aria-label="View Mode">
+          <button type="button" class="mode-btn is-active" data-set-mode="3d">3D</button>
+          <button type="button" class="mode-btn" data-set-mode="flat">Flat</button>
+        </div>
+      </div>
 
-        <div id="pagesDropdown" class="dropdown-wrapper relative">
-          <button id="pagesDropdownBtn" type="button" class="nav-link inline-flex items-center gap-1 cursor-pointer" aria-expanded="false" aria-haspopup="true">
-            <span>Course Pages</span>
-            <span class="text-xs opacity-75" aria-hidden="true">▾</span>
-          </button>
-
-          <div class="dropdown-panel absolute right-0 top-full pt-3 w-64">
-            <div class="bg-white text-[#101816] border border-[#E2E6E4] rounded-xl shadow-xl py-2 overflow-hidden">
-              <div class="px-4 py-1.5 border-b border-[#E2E6E4] mb-1">
-                <p class="font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[#B69356]">PUBLIC COURSE DOCS</p>
-              </div>
-              <div class="max-h-80 overflow-y-auto text-sm">
-                <a href="index.html" class="block px-4 py-2 font-medium text-[#004B3E] hover:bg-[#F8F8F6]">Original Home Hub</a>
-                <a href="timetable.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Course Plan</a>
-                <a href="Assessment.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Assessment</a>
-                <a href="a0_overview.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Applied Exercise</a>
-                <a href="casestudy.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Case Study</a>
-                <a href="course_project.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Course Project</a>
-                <a href="gallery.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Full Gallery</a>
-                <a href="reading_material.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Reading Materials</a>
-                <div class="my-1 border-t border-[#E2E6E4]"></div>
-                <a href="pi_mechanics.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">I. Mechanics of AI</a>
-                <a href="pii_responsibility.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">II. Responsibility &amp; AI</a>
-                <a href="piii_data_and_risks.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">III. Datasets &amp; Risks</a>
-                <div class="my-1 border-t border-[#E2E6E4]"></div>
-                <a href="installation.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Installation Guide</a>
-                <a href="starter_kits/index.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Starter Kits</a>
-                <a href="datasets.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Datasets Reference</a>
-              </div>
-            </div>
+      <div class="nav-3d-right">
+        <div class="dropdown-3d" id="pagesDropdown3d">
+          <button type="button" class="dropdown-3d-btn" id="pagesTrigger3d">Course Pages ▾</button>
+          <div class="dropdown-3d-panel">
+            <div class="dropdown-3d-kicker">PUBLIC COURSE DOCS</div>
+            <a href="index.html">Original Home Hub</a>
+            <a href="timetable.html">Course Plan</a>
+            <a href="Assessment.html">Assessment</a>
+            <a href="a0_overview.html">Applied Exercise</a>
+            <a href="casestudy.html">Case Study</a>
+            <a href="course_project.html">Course Project</a>
+            <a href="gallery.html">Full Gallery</a>
+            <a href="reading_material.html">Reading Materials</a>
+            <div class="dropdown-3d-sep"></div>
+            <a href="pi_mechanics.html">I. Mechanics of AI</a>
+            <a href="pii_responsibility.html">II. Responsibility &amp; AI</a>
+            <a href="piii_data_and_risks.html">III. Datasets &amp; Risks</a>
+            <div class="dropdown-3d-sep"></div>
+            <a href="installation.html">Installation Guide</a>
+            <a href="starter_kits/index.html">Starter Kits</a>
+            <a href="datasets.html">Datasets Reference</a>
           </div>
         </div>
-      </nav>
 
-      <div class="flex items-center gap-2.5">
-        <a href="index.html" class="nav-cta-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-medium">
+        <a href="index.html" class="hub-cta-3d">
           <span>Enter Course Hub</span>
           <span aria-hidden="true">→</span>
         </a>
-        <button id="mobileMenuBtn" type="button" class="md:hidden p-2 rounded-lg border border-current/25" aria-label="Toggle navigation menu" aria-expanded="false">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <line x1="3" y1="7" x2="21" y2="7" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="17" x2="21" y2="17" />
-          </svg>
-        </button>
       </div>
-    </div>
+    </header>
 
-    <!-- Mobile Navigation Drawer -->
-    <div id="mobileMenu" class="hidden md:hidden absolute top-[72px] left-0 right-0 bg-white text-[#101816] border-b border-[#E2E6E4] shadow-xl px-6 py-5">
-      <div class="flex flex-col gap-3 text-sm mb-4 pb-4 border-b border-[#E2E6E4]">
-        <a href="#overview" class="mobile-nav-link font-medium text-[#004B3E]">Overview</a>
-        <a href="#assistant" class="mobile-nav-link font-medium text-[#004B3E]">Course AI Assistant</a>
-        <a href="#gallery" class="mobile-nav-link font-medium text-[#004B3E]">Student Gallery</a>
-      </div>
-      <p class="font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[#B69356] mb-2.5">COURSE PAGES</p>
-      <div class="grid grid-cols-2 gap-y-2 gap-x-4 text-xs text-[#4A5954]">
-        <a href="index.html" class="font-medium text-[#101816]">Original Home Hub</a>
-        <a href="timetable.html">Course Plan</a>
-        <a href="Assessment.html">Assessment</a>
-        <a href="a0_overview.html">Applied Exercise</a>
-        <a href="casestudy.html">Case Study</a>
-        <a href="course_project.html">Course Project</a>
-        <a href="gallery.html">Full Gallery</a>
-        <a href="reading_material.html">Reading Materials</a>
-        <a href="pi_mechanics.html">I. Mechanics of AI</a>
-        <a href="pii_responsibility.html">II. Responsibility</a>
-        <a href="piii_data_and_risks.html">III. Datasets &amp; Risks</a>
-        <a href="installation.html">Installation Guide</a>
-        <a href="starter_kits/index.html">Starter Kits</a>
-        <a href="datasets.html">Datasets Reference</a>
-      </div>
-    </div>
-  </header>
+    <!-- Fixed Left Chapter Rail -->
+    <nav class="chapter-rail" aria-label="Chapter Navigation">
+      <button type="button" class="rail-item is-active" data-idx="0"><span class="rail-dot"></span><span>01 Overview</span></button>
+      <button type="button" class="rail-item" data-idx="1"><span class="rail-dot"></span><span>02 Pillars</span></button>
+      <button type="button" class="rail-item" data-idx="2"><span class="rail-dot"></span><span>03 Course Chatbot</span></button>
+      <button type="button" class="rail-item" data-idx="3"><span class="rail-dot"></span><span>04 Gallery</span></button>
+      <button type="button" class="rail-item" data-idx="4"><span class="rail-dot"></span><span>05 Course Hub</span></button>
+    </nav>
 
-  <!-- SECTION 1: CINEMATIC HERO & CONCISE COURSE INTRODUCTION -->
-  <section id="overview" class="hero-section">
-    <div class="hero-grid-overlay" aria-hidden="true"></div>
-    <div class="hero-ambient-glow" aria-hidden="true"></div>
+    <!-- Articulated Surface-Conforming Sub-Bands & Cyberpunk Vector Monuments -->
+    <main id="ribbonDomLayer">
+      <div class="monument-anchor" data-s="-135" data-text="OVERVIEW" data-tag="// CH.01 · Z+00"></div>
+      <div class="monument-anchor" data-s="525"  data-text="PILLARS"  data-tag="// CH.02 · Z+18"></div>
+      <div class="monument-anchor" data-s="1105" data-text="COURSE CHATBOT" data-tag="// CH.03 · Z+42"></div>
+      <div class="monument-anchor" data-s="1805" data-text="GALLERY"  data-tag="// CH.04 · Z+64"></div>
+      <div class="monument-anchor" data-s="2525" data-text="COURSE HUB" data-tag="// CH.05 · Z+88"></div>
 
-    <svg class="absolute right-[-6%] top-[12%] w-[520px] h-[520px] opacity-[0.12] pointer-events-none hidden lg:block" viewBox="0 0 500 500" fill="none" aria-hidden="true">
-      <circle cx="250" cy="250" r="230" stroke="#B69356" stroke-width="0.9" />
-      <circle cx="250" cy="250" r="170" stroke="#00A888" stroke-width="0.9" stroke-dasharray="4 6" />
-      <circle cx="250" cy="250" r="105" stroke="#FFFFFF" stroke-width="0.7" />
-      <line x1="20" y1="250" x2="480" y2="250" stroke="#FFFFFF" stroke-width="0.5" />
-      <line x1="250" y1="20" x2="250" y2="480" stroke="#FFFFFF" stroke-width="0.5" />
-    </svg>
-
-    <div class="h-24"></div>
-
-    <div class="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 my-auto py-12 sm:py-16">
-      <div class="max-w-3xl">
-        <p class="font-mono-tech text-[11px] sm:text-xs tracking-[0.18em] uppercase text-[#B69356] mb-5">
-          HKU COMMON CORE · ARTIFICIAL INTELLIGENCE · CCAI9012
-        </p>
-        <h1 class="font-serif-editorial text-4xl sm:text-6xl lg:text-[4.25rem] leading-[1.08] font-normal tracking-[-0.02em] text-white mb-6">
-          GenAI Solutions to Global Challenges
-        </h1>
-        <p class="text-base sm:text-lg leading-relaxed text-white/80 font-light max-w-2xl mb-10">
+      <!-- CH 01: OVERVIEW -->
+      <section class="ribbon-band" data-s="45">
+        <div class="eyebrow-3d">
+          <span>HKU COMMON CORE · ARTIFICIAL INTELLIGENCE · CCAI9012</span>
+          <span>0000</span>
+        </div>
+        <h1 class="hero-title-3d">GenAI Solutions to Global Challenges</h1>
+        <p class="lead-copy-3d">
           Using AI creatively and responsibly across disciplines. Explore AI as a tool for critical inquiry, design thinking, and communication, building practical AI literacy while examining ethics, fairness, and sustainability across media, public systems, and urban life.
         </p>
+        <div class="action-row-3d">
+          <a href="index.html" class="hub-cta-3d"><span>Enter Course Hub</span><span>→</span></a>
+          <button type="button" class="pill-ghost-3d" data-jump="2">Ask Course Chatbot</button>
+          <button type="button" class="pill-ghost-3d" data-jump="3">Explore Gallery</button>
+        </div>
+        <span class="band-dim-tag">Δx = 790u · BAND 01A</span>
+      </section>
 
-        <div class="flex flex-wrap items-center gap-3.5">
-          <a href="index.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#F8F8F6] text-[#061F1A] text-sm font-medium border-[1.5px] border-[#B69356] shadow-[0_0_0_1px_rgba(182,147,86,0.28)] hover:bg-transparent hover:text-white hover:border-[#D4B475] transition-all duration-300">
-            <span>Enter Course Hub (Home)</span>
-            <span aria-hidden="true">→</span>
-          </a>
-          <a href="#assistant" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 backdrop-blur-md text-white text-sm font-normal border border-white/25 hover:border-[#00A888] hover:bg-white/15 transition-all duration-300">
-            <span>Ask Course AI</span>
-          </a>
-          <a href="#gallery" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 backdrop-blur-md text-white text-sm font-normal border border-white/25 hover:border-[#00A888] hover:bg-white/15 transition-all duration-300">
-            <span>Explore Gallery</span>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <div class="relative z-10 border-t border-white/15 bg-black/15 backdrop-blur-sm">
-      <div class="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/15">
-        <div class="py-5 sm:pr-6">
-          <p class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-[#B69356] mb-1">LECTURE</p>
-          <p class="text-sm text-white/90 font-light">Wednesdays, 17:00–18:50 · LE4</p>
-        </div>
-        <div class="py-5 sm:px-6">
-          <p class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-[#B69356] mb-1">ASSESSMENT</p>
-          <p class="text-sm text-white/90 font-light">100% Coursework · No Exam</p>
-        </div>
-        <div class="py-5 sm:px-6">
-          <p class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-[#B69356] mb-1">FORMAT</p>
-          <p class="text-sm text-white/90 font-light">Lectures, Tutorials &amp; Team Project</p>
-        </div>
-        <div class="py-5 sm:pl-6">
-          <p class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-[#B69356] mb-1">FOCUS</p>
-          <p class="text-sm text-white/90 font-light">AI Literacy, Ethics &amp; Sustainability</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Three Course Pillars Strip -->
-  <section class="bg-[#F8F8F6] border-b border-[#E2E6E4] py-16 sm:py-20">
-    <div class="max-w-7xl mx-auto px-5 sm:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
-        <a href="pi_mechanics.html" class="group bg-white border border-[#E2E6E4] rounded-xl p-7 hover:border-[#008B72] transition-all duration-300 flex flex-col justify-between">
-          <div>
-            <p class="font-mono-tech text-xs tracking-[0.14em] text-[#B69356] mb-3">01 / PILLAR I</p>
-            <h2 class="font-serif-editorial text-2xl text-[#101816] group-hover:text-[#004B3E] transition-colors mb-2.5">Mechanics of AI</h2>
-            <p class="text-sm text-[#4A5954] leading-relaxed font-light">
-              Make AI work for you. From ML pipelines and neural networks to LLM agents.
-            </p>
+      <section class="ribbon-band" data-s="295">
+        <div class="meta-grid-3d">
+          <div class="meta-cell-3d">
+            <div class="meta-k-3d">LECTURE</div>
+            <div class="meta-v-3d">Wednesdays, 17:00–18:50 · LE4</div>
           </div>
-          <span class="mt-6 font-mono-tech text-xs text-[#008B72] inline-flex items-center gap-1.5">
-            Open Module <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-          </span>
-        </a>
-
-        <a href="pii_responsibility.html" class="group bg-white border border-[#E2E6E4] rounded-xl p-7 hover:border-[#008B72] transition-all duration-300 flex flex-col justify-between">
-          <div>
-            <p class="font-mono-tech text-xs tracking-[0.14em] text-[#B69356] mb-3">02 / PILLAR II</p>
-            <h2 class="font-serif-editorial text-2xl text-[#101816] group-hover:text-[#004B3E] transition-colors mb-2.5">Responsibility &amp; AI</h2>
-            <p class="text-sm text-[#4A5954] leading-relaxed font-light">
-              Make AI responsible to you. Bias, transparency, accountability, and social impact.
-            </p>
+          <div class="meta-cell-3d">
+            <div class="meta-k-3d">ASSESSMENT</div>
+            <div class="meta-v-3d">100% Coursework · No Exam</div>
           </div>
-          <span class="mt-6 font-mono-tech text-xs text-[#008B72] inline-flex items-center gap-1.5">
-            Open Module <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-          </span>
-        </a>
-
-        <a href="piii_data_and_risks.html" class="group bg-white border border-[#E2E6E4] rounded-xl p-7 hover:border-[#008B72] transition-all duration-300 flex flex-col justify-between">
-          <div>
-            <p class="font-mono-tech text-xs tracking-[0.14em] text-[#B69356] mb-3">03 / PILLAR III</p>
-            <h2 class="font-serif-editorial text-2xl text-[#101816] group-hover:text-[#004B3E] transition-colors mb-2.5">Datasets &amp; Risks</h2>
-            <p class="text-sm text-[#4A5954] leading-relaxed font-light">
-              Make AI learn from accountable data. Data provenance, curation, and systemic risks.
-            </p>
+          <div class="meta-cell-3d">
+            <div class="meta-k-3d">FORMAT</div>
+            <div class="meta-v-3d">Lectures, Tutorials &amp; Project Work</div>
           </div>
-          <span class="mt-6 font-mono-tech text-xs text-[#008B72] inline-flex items-center gap-1.5">
-            Open Module <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-          </span>
-        </a>
-      </div>
-    </div>
-  </section>
+          <div class="meta-cell-3d">
+            <div class="meta-k-3d">FOCUS</div>
+            <div class="meta-v-3d">AI Literacy, Ethics &amp; Sustainability</div>
+          </div>
+        </div>
+        <span class="band-dim-tag">Δx = 790u · BAND 01B</span>
+      </section>
 
-  <!-- SECTION 2: COURSE AI ASSISTANT (DEEPSEEK API READY) -->
-  <section id="assistant" class="bg-[#F8F8F6] py-20 sm:py-28 border-b border-[#E2E6E4]">
-    <div class="max-w-4xl mx-auto px-5 sm:px-8 reveal">
-      <div class="text-center mb-10">
-        <p class="font-mono-tech text-[11px] tracking-[0.18em] uppercase text-[#B69356] mb-3">
-          INTERACTIVE SYLLABUS GUIDE
-        </p>
-        <h2 class="font-serif-editorial text-3xl sm:text-4xl text-[#101816] mb-3">
-          Ask About CCAI9012
-        </h2>
-        <p class="text-sm sm:text-base text-[#4A5954] font-light max-w-xl mx-auto">
+      <!-- CH 02: PILLARS -->
+      <section class="ribbon-band" data-s="690">
+        <div class="eyebrow-3d">
+          <span>THREE CORE PILLARS · CURRICULUM ARCHITECTURE</span>
+          <span>0640</span>
+        </div>
+        <div class="pillars-grid-3d">
+          <a href="pi_mechanics.html" class="plinth-card-3d">
+            <div>
+              <div class="font-mono-tech text-[9.5px] tracking-[0.14em] text-[#DFC086] mb-1.5">01 / PILLAR I</div>
+              <h2 class="font-serif-editorial text-[19px] text-white mb-1.5">Mechanics of AI</h2>
+              <p class="text-[12px] leading-relaxed text-[#CBE0D9] font-light mb-2.5">Make AI work for you. From ML pipelines and neural networks to LLM agents.</p>
+            </div>
+            <span class="font-mono-tech text-[10.5px] text-[#00E5C3]">Open Module →</span>
+          </a>
+
+          <a href="pii_responsibility.html" class="plinth-card-3d">
+            <div>
+              <div class="font-mono-tech text-[9.5px] tracking-[0.14em] text-[#DFC086] mb-1.5">02 / PILLAR II</div>
+              <h2 class="font-serif-editorial text-[19px] text-white mb-1.5">Responsibility &amp; AI</h2>
+              <p class="text-[12px] leading-relaxed text-[#CBE0D9] font-light mb-2.5">Make AI responsible to you. Bias, transparency, accountability, and social impact.</p>
+            </div>
+            <span class="font-mono-tech text-[10.5px] text-[#00E5C3]">Open Module →</span>
+          </a>
+
+          <a href="piii_data_and_risks.html" class="plinth-card-3d">
+            <div>
+              <div class="font-mono-tech text-[9.5px] tracking-[0.14em] text-[#DFC086] mb-1.5">03 / PILLAR III</div>
+              <h2 class="font-serif-editorial text-[19px] text-white mb-1.5">Datasets &amp; Risks</h2>
+              <p class="text-[12px] leading-relaxed text-[#CBE0D9] font-light mb-2.5">Make AI learn from accountable data. Data provenance, curation, and systemic risks.</p>
+            </div>
+            <span class="font-mono-tech text-[10.5px] text-[#00E5C3]">Open Module →</span>
+          </a>
+        </div>
+        <span class="band-dim-tag">Δx = 790u · BAND 02A</span>
+      </section>
+
+      <section class="ribbon-band" data-s="935">
+        <div class="themes-bar-3d">
+          <div class="theme-item-3d">
+            <div class="font-mono-tech text-[9px] tracking-[0.12em] text-[#DFC086] mb-1">SCCE THEMATIC CLUSTER</div>
+            <div class="text-[11.5px] text-[#CBE0D9] leading-snug">Sustaining Cities, Cultures, and the Earth through interdisciplinary AI inquiry.</div>
+          </div>
+          <div class="theme-item-3d">
+            <div class="font-mono-tech text-[9px] tracking-[0.12em] text-[#DFC086] mb-1">UN SDG-07 · CLEAN ENERGY</div>
+            <div class="text-[11.5px] text-[#CBE0D9] leading-snug">Evaluating ecological compute costs, efficiency, and responsible model deployment.</div>
+          </div>
+          <div class="theme-item-3d">
+            <div class="font-mono-tech text-[9px] tracking-[0.12em] text-[#DFC086] mb-1">UN SDG-11 · SUSTAINABLE CITIES</div>
+            <div class="text-[11.5px] text-[#CBE0D9] leading-snug">Applying generative AI to inclusive urban mobility, housing, and public systems.</div>
+          </div>
+        </div>
+        <span class="band-dim-tag">Δx = 790u · BAND 02B</span>
+      </section>
+
+      <!-- CH 03: COURSE CHATBOT -->
+      <section class="ribbon-band" data-s="1310">
+        <div class="eyebrow-3d">
+          <span>INTERACTIVE SYLLABUS GUIDE</span>
+          <span>1220</span>
+        </div>
+        <p class="lead-copy-3d" style="margin-bottom:10px;">
           Have questions about the lecture schedule, course topics, assessment structure, or prerequisites? Ask below.
         </p>
-      </div>
-
-      <div class="bg-white border border-[#E2E6E4] rounded-2xl shadow-sm overflow-hidden">
-        <div class="px-5 sm:px-6 py-4 border-b border-[#E2E6E4] flex items-center justify-between gap-3 bg-[#FCFCFB]">
-          <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-[#004B3E] text-white flex items-center justify-center font-mono-tech text-xs">
-              AI
-            </div>
+        <div class="chat-head-3d">
+          <div style="display:flex; align-items:center; gap:9px;">
+            <div class="chat-avatar-3d">BOT</div>
             <div>
-              <h3 class="text-sm font-medium text-[#101816]">CCAI9012 Course Guide</h3>
-              <p class="text-[11px] text-[#4A5954]">Public Syllabus &amp; Course Overview</p>
+              <div style="font-size:13px; font-weight:500; color:#FFFFFF;">CCAI9012 Course Chatbot</div>
+              <div style="font-size:10.5px; color:var(--ink-3d-muted);">Public Syllabus &amp; Course Overview</div>
             </div>
           </div>
-
-          <div class="flex items-center gap-2.5">
-            <span id="aiStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F8F8F6] border border-[#E2E6E4] font-mono-tech text-[10px] tracking-wider uppercase text-[#008B72]">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#00A888]"></span>
-              <span id="aiStatusText">Public Syllabus Mode</span>
-            </span>
-            <button id="chatResetBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[#E2E6E4] text-xs text-[#4A5954] hover:text-[#101816] hover:border-[#004B3E] transition-colors cursor-pointer">
-              Reset
-            </button>
+          <div style="display:flex; align-items:center; gap:7px;">
+            <span class="chat-status-3d" id="botStatus3d">● Public Syllabus Mode</span>
+            <button type="button" class="chat-reset-3d" data-chat-reset>Reset</button>
           </div>
         </div>
+        <div class="chat-messages-3d" id="chatMessages3d"></div>
+        <span class="band-dim-tag">Δx = 790u · BAND 03A</span>
+      </section>
 
-        <div id="chatMessages" class="chat-messages h-[340px] sm:h-[380px] overflow-y-auto px-5 sm:px-6 py-6 space-y-5 bg-white">
-          <div class="flex items-start gap-3">
-            <div class="w-7 h-7 rounded-full bg-[#004B3E]/10 text-[#004B3E] flex items-center justify-center font-mono-tech text-[10px] shrink-0 mt-0.5">
-              AI
-            </div>
-            <div class="bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-[#101816] leading-relaxed max-w-[85%]">
-              Welcome to <strong>CCAI9012: GenAI Solutions to Global Challenges</strong>. Ask about the lecture schedule, course themes, assessment breakdown, or programming expectations.
-            </div>
-          </div>
+      <section class="ribbon-band" data-s="1615">
+        <div class="chip-row-3d">
+          <button type="button" class="quick-chip-3d" data-quick-chip>When and where are the lectures?</button>
+          <button type="button" class="quick-chip-3d" data-quick-chip>What is CCAI9012 about?</button>
+          <button type="button" class="quick-chip-3d" data-quick-chip>How is the course assessed?</button>
+          <button type="button" class="quick-chip-3d" data-quick-chip>Do I need coding experience?</button>
         </div>
+        <form class="chat-form-3d" id="chatForm3d">
+          <input type="text" class="chat-input-3d" id="chatInput3d" placeholder="Ask about lectures, assessment, projects, or prerequisites..." autocomplete="off" />
+          <button type="submit" class="chat-send-3d">Send</button>
+        </form>
+        <p style="margin:8px 0 0; font-size:10.5px; color:var(--ink-3d-muted); text-align:center;">
+          Public course overview only. For internal forms, grades, attendance, or official announcements, please check HKU Moodle.
+        </p>
+        <span class="band-dim-tag">Δx = 790u · BAND 03B</span>
+      </section>
 
-        <div class="px-5 sm:px-6 py-4 bg-[#FCFCFB] border-t border-[#E2E6E4]">
-          <div class="flex flex-wrap gap-2 mb-3.5">
-            <button type="button" class="quick-chip px-3 py-1.5 rounded-full bg-white border border-[#E2E6E4] text-xs text-[#4A5954] hover:border-[#008B72] hover:text-[#004B3E] transition-colors cursor-pointer">
-              When and where are the lectures?
-            </button>
-            <button type="button" class="quick-chip px-3 py-1.5 rounded-full bg-white border border-[#E2E6E4] text-xs text-[#4A5954] hover:border-[#008B72] hover:text-[#004B3E] transition-colors cursor-pointer">
-              What is CCAI9012 about?
-            </button>
-            <button type="button" class="quick-chip px-3 py-1.5 rounded-full bg-white border border-[#E2E6E4] text-xs text-[#4A5954] hover:border-[#008B72] hover:text-[#004B3E] transition-colors cursor-pointer">
-              How is the course assessed?
-            </button>
-            <button type="button" class="quick-chip px-3 py-1.5 rounded-full bg-white border border-[#E2E6E4] text-xs text-[#4A5954] hover:border-[#008B72] hover:text-[#004B3E] transition-colors cursor-pointer">
-              Do I need coding experience?
-            </button>
-          </div>
-
-          <form id="chatForm" class="flex items-center gap-2.5">
-            <input id="chatInput" type="text" placeholder="Ask about lectures, assessment, projects, or prerequisites..." class="flex-1 bg-white border border-[#E2E6E4] rounded-xl px-4 py-2.5 text-sm text-[#101816] placeholder-[#4A5954]/70 focus:outline-none focus:border-[#008B72] transition-colors" autocomplete="off" />
-            <button id="chatSendBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-[#004B3E] text-white text-sm font-medium hover:bg-[#061F1A] transition-colors cursor-pointer shrink-0">
-              Send
-            </button>
-          </form>
-          <p class="mt-2.5 text-[11px] text-[#4A5954]/80 text-center">
-            Public course overview only. For internal forms, grades, attendance, or official announcements, please check HKU Moodle.
-          </p>
+      <!-- CH 04: GALLERY -->
+      <section class="ribbon-band" data-s="1985">
+        <div class="eyebrow-3d">
+          <span>EXHIBITION ARCHIVE · IN-PAGE PREVIEW</span>
+          <span>1920</span>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 3: CURATED STUDENT GALLERY -->
-  <section id="gallery" class="bg-white py-20 sm:py-28">
-    <div class="max-w-7xl mx-auto px-5 sm:px-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
-        <div>
-          <p class="font-mono-tech text-[11px] tracking-[0.18em] uppercase text-[#B69356] mb-3">
-            EXHIBITION ARCHIVE
-          </p>
-          <h2 class="font-serif-editorial text-3xl sm:text-4xl text-[#101816] mb-2">
-            Student Gallery
-          </h2>
-          <p class="text-sm sm:text-base text-[#4A5954] font-light max-w-2xl">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+          <p class="lead-copy-3d" style="margin:0; font-size:13px;">
             Selected visual investigations, case study posters, and applied AI experiments from CCAI9012.
           </p>
+          <a href="gallery.html" class="pill-ghost-3d font-mono-tech" style="font-size:10.5px; padding:5px 11px;">Open Full Gallery Page →</a>
         </div>
-        <a href="gallery.html" class="editorial-link self-start md:self-auto shrink-0">
-          <span>Open Full Gallery Page</span>
-          <span aria-hidden="true">→</span>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div class="gal-tabs-3d" role="tablist" aria-label="Gallery Categories">
+            <button type="button" role="tab" aria-selected="true" class="gal-tab-3d is-active" data-gal-tab="videos">A.0 Applied Exercise Videos</button>
+            <button type="button" role="tab" aria-selected="false" class="gal-tab-3d" data-gal-tab="posters">A.1 Case Study Posters</button>
+            <button type="button" role="tab" aria-selected="false" class="gal-tab-3d" data-gal-tab="projects">A.2 Course Project</button>
+          </div>
+          <span class="font-mono-tech" id="galleryCount3d" style="font-size:10.5px; color:var(--ink-3d-muted);">Loading gallery...</span>
+        </div>
+        <span class="band-dim-tag">Δx = 790u · BAND 04A</span>
+      </section>
+
+      <section class="ribbon-band" data-s="2275">
+        <div class="gal-grid-3d" id="galleryGrid3d"></div>
+        <div id="galleryMoreWrap3d" style="margin-top:12px; text-align:center;">
+          <button type="button" class="pill-ghost-3d font-mono-tech" data-gal-more style="font-size:10.5px; padding:5px 13px;">Load More Works +</button>
+        </div>
+        <span class="band-dim-tag">Δx = 790u · BAND 04B</span>
+      </section>
+
+      <!-- CH 05: COURSE HUB -->
+      <section class="ribbon-band" data-s="2700">
+        <div class="eyebrow-3d">
+          <span>COURSEWORK ASSESSMENT · 100% COURSEWORK</span>
+          <span>2640</span>
+        </div>
+        <div class="cw-grid-3d">
+          <div class="cw-cell-3d"><div class="font-mono-tech text-[16px] font-semibold text-[#00E5C3]">15%</div><div class="text-[11px] text-[#CBE0D9]">A.G Participation</div></div>
+          <div class="cw-cell-3d"><div class="font-mono-tech text-[16px] font-semibold text-[#00E5C3]">20%</div><div class="text-[11px] text-[#CBE0D9]">A.0 Applied Exercise</div></div>
+          <div class="cw-cell-3d"><div class="font-mono-tech text-[16px] font-semibold text-[#00E5C3]">20%</div><div class="text-[11px] text-[#CBE0D9]">A.1 Case Study</div></div>
+          <div class="cw-cell-3d"><div class="font-mono-tech text-[16px] font-semibold text-[#00E5C3]">45%</div><div class="text-[11px] text-[#CBE0D9]">A.2 Course Project</div></div>
+        </div>
+        <span class="band-dim-tag">Δx = 790u · BAND 05A</span>
+      </section>
+
+      <section class="ribbon-band" data-s="2920">
+        <div class="action-row-3d" style="margin-bottom:14px;">
+          <a href="index.html" class="hub-cta-3d"><span>Enter Course Hub</span><span>→</span></a>
+          <a href="timetable.html" class="pill-ghost-3d">Course Plan</a>
+          <a href="Assessment.html" class="pill-ghost-3d">Assessment</a>
+          <a href="gallery.html" class="pill-ghost-3d">Full Gallery</a>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:10px; border-top:1px solid var(--hairline-soft); font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--ink-3d-muted);">
+          <span>CCAI9012 · Common Core Curriculum · The University of Hong Kong</span>
+          <span>POKFULAM ROAD · HONG KONG</span>
+        </div>
+        <span class="band-dim-tag">Δx = 790u · BAND 05B</span>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       VIEW 2: FLAT EDITORIAL MODE (#viewFlat — Exact Welcome_2.html Fidelity)
+       ======================================================================== -->
+  <div id="viewFlat">
+    <!-- Sticky Adaptive Navigation Bar -->
+    <header id="siteNav" class="site-nav">
+      <div class="max-w-7xl mx-auto w-full px-5 sm:px-8 flex items-center justify-between gap-4">
+        <a href="#flat-overview" class="flex items-center gap-2.5 group" aria-label="CCAI9012 Cover Home">
+          <span class="font-serif-editorial text-xl font-medium tracking-tight">CCAI9012</span>
+          <span class="h-4 w-px bg-[#B69356]"></span>
+          <span class="font-mono-tech text-[11px] tracking-[0.16em] uppercase opacity-85">HKU</span>
         </a>
-      </div>
 
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E6E4] mb-8 reveal">
-        <div class="flex items-center gap-7 overflow-x-auto" role="tablist" aria-label="Gallery Categories">
-          <button type="button" role="tab" aria-selected="true" data-tab="videos" class="gallery-tab is-active">
-            A.0 Applied Exercise Videos
-          </button>
-          <button type="button" role="tab" aria-selected="false" data-tab="posters" class="gallery-tab">
-            A.1 Case Study Posters
-          </button>
-          <button type="button" role="tab" aria-selected="false" data-tab="projects" class="gallery-tab">
-            A.2 Course Project
-          </button>
-        </div>
-        <p id="galleryCount" class="font-mono-tech text-xs text-[#4A5954] pb-2 sm:pb-0">
-          Loading gallery...
-        </p>
-      </div>
+        <nav class="hidden md:flex items-center gap-7" aria-label="Primary Navigation">
+          <a href="#flat-overview" class="nav-link">Overview</a>
+          <a href="#flat-chatbot" class="nav-link">Course Chatbot</a>
+          <a href="#flat-gallery" class="nav-link">Gallery</a>
 
-      <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+          <div id="pagesDropdownFlat" class="dropdown-wrapper relative">
+            <button id="pagesDropdownBtnFlat" type="button" class="nav-link inline-flex items-center gap-1 cursor-pointer" aria-expanded="false" aria-haspopup="true">
+              <span>Course Pages</span>
+              <span class="text-xs opacity-75" aria-hidden="true">▾</span>
+            </button>
 
-      <div id="galleryLoadMoreWrap" class="mt-12 text-center hidden">
-        <button id="galleryLoadMoreBtn" type="button" class="inline-flex items-center gap-2 px-7 py-3 rounded-full border border-[#004B3E] text-[#004B3E] text-sm font-medium hover:bg-[#004B3E] hover:text-white transition-all duration-300 cursor-pointer">
-          <span>Load More Works</span>
-          <span aria-hidden="true">+</span>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ARCHITECTURAL FOOTER -->
-  <footer class="bg-[#061F1A] text-white border-t border-[#B69356]">
-    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14">
-      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-10 border-b border-white/10">
-        <div>
-          <p class="font-serif-editorial text-xl text-white mb-1">
-            CCAI9012: GenAI Solutions to Global Challenges
-          </p>
-          <p class="font-mono-tech text-xs tracking-[0.12em] uppercase text-[#B69356]">
-            Common Core Curriculum · The University of Hong Kong
-          </p>
-        </div>
-
-        <nav class="flex flex-wrap items-center gap-6 text-sm text-white/75" aria-label="Footer Navigation">
-          <a href="index.html" class="hover:text-[#00A888] transition-colors">Course Hub</a>
-          <a href="timetable.html" class="hover:text-[#00A888] transition-colors">Course Plan</a>
-          <a href="Assessment.html" class="hover:text-[#00A888] transition-colors">Assessment</a>
-          <a href="gallery.html" class="hover:text-[#00A888] transition-colors">Full Gallery</a>
+            <div class="dropdown-panel absolute right-0 top-full pt-3 w-64">
+              <div class="bg-white text-[#101816] border border-[#E2E6E4] rounded-xl shadow-xl py-2 overflow-hidden">
+                <div class="px-4 py-1.5 border-b border-[#E2E6E4] mb-1">
+                  <p class="font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[#B69356]">PUBLIC COURSE DOCS</p>
+                </div>
+                <div class="max-h-80 overflow-y-auto text-sm">
+                  <a href="index.html" class="block px-4 py-2 font-medium text-[#004B3E] hover:bg-[#F8F8F6]">Original Home Hub</a>
+                  <a href="timetable.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Course Plan</a>
+                  <a href="Assessment.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Assessment</a>
+                  <a href="a0_overview.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Applied Exercise</a>
+                  <a href="casestudy.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Case Study</a>
+                  <a href="course_project.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Course Project</a>
+                  <a href="gallery.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Full Gallery</a>
+                  <a href="reading_material.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Reading Materials</a>
+                  <div class="my-1 border-t border-[#E2E6E4]"></div>
+                  <a href="pi_mechanics.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">I. Mechanics of AI</a>
+                  <a href="pii_responsibility.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">II. Responsibility &amp; AI</a>
+                  <a href="piii_data_and_risks.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">III. Datasets &amp; Risks</a>
+                  <div class="my-1 border-t border-[#E2E6E4]"></div>
+                  <a href="installation.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Installation Guide</a>
+                  <a href="starter_kits/index.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Starter Kits</a>
+                  <a href="datasets.html" class="block px-4 py-2 text-[#4A5954] hover:text-[#101816] hover:bg-[#F8F8F6]">Datasets Reference</a>
+                </div>
+              </div>
+            </div>
+          </div>
         </nav>
+
+        <div class="flex items-center gap-2.5">
+          <div class="mode-switch" role="group" aria-label="View Mode">
+            <button type="button" class="mode-btn" data-set-mode="3d">3D</button>
+            <button type="button" class="mode-btn is-active" data-set-mode="flat">Flat</button>
+          </div>
+          <a href="index.html" class="nav-cta-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-medium">
+            <span>Enter Course Hub</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <button id="mobileMenuBtn" type="button" class="md:hidden p-2 rounded-lg border border-current/25" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <line x1="3" y1="7" x2="21" y2="7" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="17" x2="21" y2="17" />
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <div class="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono-tech text-[11px] text-white/45">
-        <p>CCAI9012 · Public Course Cover &amp; Showcase</p>
-        <p>POKFULAM ROAD · HONG KONG</p>
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobileMenu" class="hidden md:hidden absolute top-[72px] left-0 right-0 bg-white text-[#101816] border-b border-[#E2E6E4] shadow-xl px-6 py-5">
+        <div class="flex flex-col gap-3 text-sm mb-4 pb-4 border-b border-[#E2E6E4]">
+          <a href="#flat-overview" class="mobile-nav-link font-medium text-[#004B3E]">Overview</a>
+          <a href="#flat-chatbot" class="mobile-nav-link font-medium text-[#004B3E]">Course Chatbot</a>
+          <a href="#flat-gallery" class="mobile-nav-link font-medium text-[#004B3E]">Student Gallery</a>
+        </div>
+        <p class="font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[#B69356] mb-2.5">COURSE PAGES</p>
+        <div class="grid grid-cols-2 gap-y-2 gap-x-4 text-xs text-[#4A5954]">
+          <a href="index.html" class="font-medium text-[#101816]">Original Home Hub</a>
+          <a href="timetable.html">Course Plan</a>
+          <a href="Assessment.html">Assessment</a>
+          <a href="a0_overview.html">Applied Exercise</a>
+          <a href="casestudy.html">Case Study</a>
+          <a href="course_project.html">Course Project</a>
+          <a href="gallery.html">Full Gallery</a>
+          <a href="reading_material.html">Reading Materials</a>
+          <a href="pi_mechanics.html">I. Mechanics of AI</a>
+          <a href="pii_responsibility.html">II. Responsibility</a>
+          <a href="piii_data_and_risks.html">III. Datasets &amp; Risks</a>
+          <a href="installation.html">Installation Guide</a>
+          <a href="starter_kits/index.html">Starter Kits</a>
+          <a href="datasets.html">Datasets Reference</a>
+        </div>
       </div>
-    </div>
-  </footer>
+    </header>
 
-  <!-- LIGHTBOX MODAL (IN-PAGE PREVIEW ONLY) -->
+    <!-- Section 1: Hero & Course Introduction -->
+    <section id="flat-overview" class="hero-section">
+      <div class="hero-grid-overlay" aria-hidden="true"></div>
+      <div class="hero-ambient-glow" aria-hidden="true"></div>
+
+      <svg class="absolute right-[-6%] top-[12%] w-[520px] h-[520px] opacity-[0.12] pointer-events-none hidden lg:block" viewBox="0 0 500 500" fill="none" aria-hidden="true">
+        <circle cx="250" cy="250" r="230" stroke="#B69356" stroke-width="0.9" />
+        <circle cx="250" cy="250" r="170" stroke="#00A888" stroke-width="0.9" stroke-dasharray="4 6" />
+        <circle cx="250" cy="250" r="105" stroke="#FFFFFF" stroke-width="0.7" />
+        <line x1="20" y1="250" x2="480" y2="250" stroke="#FFFFFF" stroke-width="0.5" />
+        <line x1="250" y1="20" x2="250" y2="480" stroke="#FFFFFF" stroke-width="0.5" />
+      </svg>
+
+      <div class="h-24"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 my-auto py-12 sm:py-16">
+        <div class="max-w-3xl">
+          <p class="font-mono-tech text-[11px] sm:text-xs tracking-[0.18em] uppercase text-[#B69356] mb-5">
+            HKU COMMON CORE · ARTIFICIAL INTELLIGENCE · CCAI9012
+          </p>
+          <h1 class="font-serif-editorial text-4xl sm:text-6xl lg:text-[4.25rem] leading-[1.08] font-normal tracking-[-0.02em] text-white mb-6">
+            GenAI Solutions to Global Challenges
+          </h1>
+          <p class="text-base sm:text-lg leading-relaxed text-white/80 font-light max-w-2xl mb-10">
+            Using AI creatively and responsibly across disciplines. Explore AI as a tool for critical inquiry, design thinking, and communication, building practical AI literacy while examining ethics, fairness, and sustainability across media, public systems, and urban life.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5">
+            <a href="index.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#F8F8F6] text-[#061F1A] text-sm font-medium border-[1.5px] border-[#B69356] shadow-[0_0_0_1px_rgba(182,147,86,0.28)] hover:bg-transparent hover:text-white hover:border-[#D4B475] transition-all duration-300">
+              <span>Enter Course Hub (Home)</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="#flat-chatbot" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 backdrop-blur-md text-white text-sm font-normal border border-white/25 hover:border-[#00A888] hover:bg-white/15 transition-all duration-300">
+              <span>Ask Course Chatbot</span>
+            </a>
+            <a href="#flat-gallery" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 backdrop-blur-md text-white text-sm font-normal border border-white/25 hover:border-[#00A888] hover:bg-white/15 transition-all duration-300">
+              <span>Explore Gallery</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-10 border-t border-white/15 bg-black/15 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/15">
+          <div class="py-5 sm:pr-6">
+            <p class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-[#B69356] mb-1">LECTURE</p>
+            <p class="text-sm text-white/90 font-light">Wednesdays, 17:00–18:50 · LE4</p>
+          </div>
+          <div class="py-5 sm:px-6">
+            <p class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-[#B69356] mb-1">ASSESSMENT</p>
+            <p class="text-sm text-white/90 font-light">100% Coursework · No Exam</p>
+          </div>
+          <div class="py-5 sm:px-6">
+            <p class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-[#B69356] mb-1">FORMAT</p>
+            <p class="text-sm text-white/90 font-light">Lectures, Tutorials &amp; Project Work</p>
+          </div>
+          <div class="py-5 sm:pl-6">
+            <p class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-[#B69356] mb-1">FOCUS</p>
+            <p class="text-sm text-white/90 font-light">AI Literacy, Ethics &amp; Sustainability</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Three Course Pillars Strip -->
+    <section class="bg-[#F8F8F6] border-b border-[#E2E6E4] py-16 sm:py-20">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <a href="pi_mechanics.html" class="group bg-white border border-[#E2E6E4] rounded-xl p-7 hover:border-[#008B72] transition-all duration-300 flex flex-col justify-between">
+            <div>
+              <p class="font-mono-tech text-xs tracking-[0.14em] text-[#B69356] mb-3">01 / PILLAR I</p>
+              <h2 class="font-serif-editorial text-2xl text-[#101816] group-hover:text-[#004B3E] transition-colors mb-2.5">Mechanics of AI</h2>
+              <p class="text-sm text-[#4A5954] leading-relaxed font-light">
+                Make AI work for you. From ML pipelines and neural networks to LLM agents.
+              </p>
+            </div>
+            <span class="mt-6 font-mono-tech text-xs text-[#008B72] inline-flex items-center gap-1.5">
+              Open Module <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+            </span>
+          </a>
+
+          <a href="pii_responsibility.html" class="group bg-white border border-[#E2E6E4] rounded-xl p-7 hover:border-[#008B72] transition-all duration-300 flex flex-col justify-between">
+            <div>
+              <p class="font-mono-tech text-xs tracking-[0.14em] text-[#B69356] mb-3">02 / PILLAR II</p>
+              <h2 class="font-serif-editorial text-2xl text-[#101816] group-hover:text-[#004B3E] transition-colors mb-2.5">Responsibility &amp; AI</h2>
+              <p class="text-sm text-[#4A5954] leading-relaxed font-light">
+                Make AI responsible to you. Bias, transparency, accountability, and social impact.
+              </p>
+            </div>
+            <span class="mt-6 font-mono-tech text-xs text-[#008B72] inline-flex items-center gap-1.5">
+              Open Module <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+            </span>
+          </a>
+
+          <a href="piii_data_and_risks.html" class="group bg-white border border-[#E2E6E4] rounded-xl p-7 hover:border-[#008B72] transition-all duration-300 flex flex-col justify-between">
+            <div>
+              <p class="font-mono-tech text-xs tracking-[0.14em] text-[#B69356] mb-3">03 / PILLAR III</p>
+              <h2 class="font-serif-editorial text-2xl text-[#101816] group-hover:text-[#004B3E] transition-colors mb-2.5">Datasets &amp; Risks</h2>
+              <p class="text-sm text-[#4A5954] leading-relaxed font-light">
+                Make AI learn from accountable data. Data provenance, curation, and systemic risks.
+              </p>
+            </div>
+            <span class="mt-6 font-mono-tech text-xs text-[#008B72] inline-flex items-center gap-1.5">
+              Open Module <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Course Chatbot -->
+    <section id="flat-chatbot" class="bg-[#F8F8F6] py-20 sm:py-28 border-b border-[#E2E6E4]">
+      <div class="max-w-4xl mx-auto px-5 sm:px-8">
+        <div class="text-center mb-10">
+          <p class="font-mono-tech text-[11px] tracking-[0.18em] uppercase text-[#B69356] mb-3">
+            INTERACTIVE SYLLABUS GUIDE
+          </p>
+          <h2 class="font-serif-editorial text-3xl sm:text-4xl text-[#101816] mb-3">
+            Ask About CCAI9012
+          </h2>
+          <p class="text-sm sm:text-base text-[#4A5954] font-light max-w-xl mx-auto">
+            Have questions about the lecture schedule, course topics, assessment structure, or prerequisites? Ask below.
+          </p>
+        </div>
+
+        <div class="bg-white border border-[#E2E6E4] rounded-2xl shadow-sm overflow-hidden">
+          <div class="px-5 sm:px-6 py-4 border-b border-[#E2E6E4] flex items-center justify-between gap-3 bg-[#FCFCFB]">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-[#004B3E] text-white flex items-center justify-center font-mono-tech text-[10px] font-semibold">
+                BOT
+              </div>
+              <div>
+                <h3 class="text-sm font-medium text-[#101816]">CCAI9012 Course Chatbot</h3>
+                <p class="text-[11px] text-[#4A5954]">Public Syllabus &amp; Course Overview</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F8F8F6] border border-[#E2E6E4] font-mono-tech text-[10px] tracking-wider uppercase text-[#008B72]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00A888]"></span>
+                <span id="botStatusFlat">Public Syllabus Mode</span>
+              </span>
+              <button type="button" data-chat-reset class="px-2.5 py-1 rounded-lg border border-[#E2E6E4] text-xs text-[#4A5954] hover:text-[#101816] hover:border-[#004B3E] transition-colors cursor-pointer">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div id="chatMessagesFlat" class="chat-messages-flat h-[340px] sm:h-[380px] overflow-y-auto px-5 sm:px-6 py-6 space-y-5 bg-white"></div>
+
+          <div class="px-5 sm:px-6 py-4 bg-[#FCFCFB] border-t border-[#E2E6E4]">
+            <div class="flex flex-wrap gap-2 mb-3.5">
+              <button type="button" data-quick-chip class="px-3 py-1.5 rounded-full bg-white border border-[#E2E6E4] text-xs text-[#4A5954] hover:border-[#008B72] hover:text-[#004B3E] transition-colors cursor-pointer">
+                When and where are the lectures?
+              </button>
+              <button type="button" data-quick-chip class="px-3 py-1.5 rounded-full bg-white border border-[#E2E6E4] text-xs text-[#4A5954] hover:border-[#008B72] hover:text-[#004B3E] transition-colors cursor-pointer">
+                What is CCAI9012 about?
+              </button>
+              <button type="button" data-quick-chip class="px-3 py-1.5 rounded-full bg-white border border-[#E2E6E4] text-xs text-[#4A5954] hover:border-[#008B72] hover:text-[#004B3E] transition-colors cursor-pointer">
+                How is the course assessed?
+              </button>
+              <button type="button" data-quick-chip class="px-3 py-1.5 rounded-full bg-white border border-[#E2E6E4] text-xs text-[#4A5954] hover:border-[#008B72] hover:text-[#004B3E] transition-colors cursor-pointer">
+                Do I need coding experience?
+              </button>
+            </div>
+
+            <form id="chatFormFlat" class="flex items-center gap-2.5">
+              <input id="chatInputFlat" type="text" placeholder="Ask about lectures, assessment, projects, or prerequisites..." class="flex-1 bg-white border border-[#E2E6E4] rounded-xl px-4 py-2.5 text-sm text-[#101816] placeholder-[#4A5954]/70 focus:outline-none focus:border-[#008B72] transition-colors" autocomplete="off" />
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#004B3E] text-white text-sm font-medium hover:bg-[#061F1A] transition-colors cursor-pointer shrink-0">
+                Send
+              </button>
+            </form>
+            <p class="mt-2.5 text-[11px] text-[#4A5954]/80 text-center">
+              Public course overview only. For internal forms, grades, attendance, or official announcements, please check HKU Moodle.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Curated Student Gallery -->
+    <section id="flat-gallery" class="bg-white py-20 sm:py-28">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <p class="font-mono-tech text-[11px] tracking-[0.18em] uppercase text-[#B69356] mb-3">
+              EXHIBITION ARCHIVE
+            </p>
+            <h2 class="font-serif-editorial text-3xl sm:text-4xl text-[#101816] mb-2">
+              Student Gallery
+            </h2>
+            <p class="text-sm sm:text-base text-[#4A5954] font-light max-w-2xl">
+              Selected visual investigations, case study posters, and applied AI experiments from CCAI9012.
+            </p>
+          </div>
+          <a href="gallery.html" class="editorial-link self-start md:self-auto shrink-0">
+            <span>Open Full Gallery Page</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E6E4] mb-8">
+          <div class="flex items-center gap-7 overflow-x-auto" role="tablist" aria-label="Gallery Categories">
+            <button type="button" role="tab" aria-selected="true" data-gal-tab="videos" class="gallery-tab-flat is-active">
+              A.0 Applied Exercise Videos
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-gal-tab="posters" class="gallery-tab-flat">
+              A.1 Case Study Posters
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-gal-tab="projects" class="gallery-tab-flat">
+              A.2 Course Project
+            </button>
+          </div>
+          <p id="galleryCountFlat" class="font-mono-tech text-xs text-[#4A5954] pb-2 sm:pb-0">
+            Loading gallery...
+          </p>
+        </div>
+
+        <div id="galleryGridFlat" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+
+        <div id="galleryMoreWrapFlat" class="mt-12 text-center hidden">
+          <button type="button" data-gal-more class="inline-flex items-center gap-2 px-7 py-3 rounded-full border border-[#004B3E] text-[#004B3E] text-sm font-medium hover:bg-[#004B3E] hover:text-white transition-all duration-300 cursor-pointer">
+            <span>Load More Works</span>
+            <span aria-hidden="true">+</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architectural Footer -->
+    <footer class="bg-[#061F1A] text-white border-t border-[#B69356]">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-10 border-b border-white/10">
+          <div>
+            <p class="font-serif-editorial text-xl text-white mb-1">
+              CCAI9012: GenAI Solutions to Global Challenges
+            </p>
+            <p class="font-mono-tech text-xs tracking-[0.12em] uppercase text-[#B69356]">
+              Common Core Curriculum · The University of Hong Kong
+            </p>
+          </div>
+
+          <nav class="flex flex-wrap items-center gap-6 text-sm text-white/75" aria-label="Footer Navigation">
+            <a href="index.html" class="hover:text-[#00A888] transition-colors">Course Hub</a>
+            <a href="timetable.html" class="hover:text-[#00A888] transition-colors">Course Plan</a>
+            <a href="Assessment.html" class="hover:text-[#00A888] transition-colors">Assessment</a>
+            <a href="gallery.html" class="hover:text-[#00A888] transition-colors">Full Gallery</a>
+          </nav>
+        </div>
+
+        <div class="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono-tech text-[11px] text-white/45">
+          <p>CCAI9012 · Public Course Cover &amp; Showcase</p>
+          <p>POKFULAM ROAD · HONG KONG</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       SHARED IN-PAGE LIGHTBOX MODAL (STRICT NO GOOGLE DRIVE REDIRECT)
+       ======================================================================== -->
   <div id="lightboxModal" class="lightbox-backdrop flex items-center justify-center p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Gallery Preview">
     <div class="relative w-full max-w-4xl bg-[#061F1A] border border-white/15 rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
       <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between gap-4 text-white">
-        <p id="lightboxTitle" class="font-mono-tech text-xs tracking-wider uppercase text-[#B69356] truncate">
-          Preview
-        </p>
-        <div class="flex items-center gap-3">
-          <button id="lightboxCloseBtn" type="button" class="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:border-white hover:text-white transition-colors cursor-pointer" aria-label="Close preview">
-            ✕
-          </button>
-        </div>
+        <p id="lightboxTitle" class="font-mono-tech text-xs tracking-wider uppercase text-[#B69356] truncate">Preview</p>
+        <button id="lightboxCloseBtn" type="button" class="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:border-white hover:text-white transition-colors cursor-pointer" aria-label="Close preview">
+          ✕
+        </button>
       </div>
 
       <div id="lightboxBody" class="relative flex-1 bg-black/50 flex items-center justify-center overflow-auto p-4 min-h-[320px]"></div>
@@ -693,7 +1639,9 @@
     </div>
   </div>
 
-  <!-- APPLICATION SCRIPT -->
+  <!-- ========================================================================
+       UNIFIED APPLICATION SCRIPT: MODE CONTROLLER + 3D ENGINE + CHATBOT + GALLERY
+       ======================================================================== -->
   <script>
     window.COURSE_AI_CONFIG = {
       proxyUrl: '',
@@ -710,487 +1658,1177 @@
         });
       }
 
-      /* 1. ADAPTIVE NAVBAR, DROPDOWN & MOBILE MENU */
-      try {
-        var siteNav = document.getElementById('siteNav');
-        function getScrollTop() {
-          return window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-        }
-        function handleScroll() {
-          if (siteNav) {
-            siteNav.classList.toggle('is-scrolled', getScrollTop() > 56);
-          }
-        }
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        document.body.addEventListener('scroll', handleScroll, { passive: true });
-        handleScroll();
+      /* ----------------------------------------------------------------------
+         1. GLOBAL MODE CONTROLLER ("3d" <-> "flat")
+         ---------------------------------------------------------------------- */
+      var currentMode = '3d';
+      var rafId = null;
 
-        var pagesDropdown = document.getElementById('pagesDropdown');
-        var pagesDropdownBtn = document.getElementById('pagesDropdownBtn');
-        if (pagesDropdown && pagesDropdownBtn) {
-          pagesDropdownBtn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            var isOpen = pagesDropdown.classList.toggle('is-open');
-            pagesDropdownBtn.setAttribute('aria-expanded', String(isOpen));
-          });
-          document.addEventListener('click', function () {
-            pagesDropdown.classList.remove('is-open');
-            pagesDropdownBtn.setAttribute('aria-expanded', 'false');
-          });
-        }
+      function setMode(mode) {
+        currentMode = mode === 'flat' ? 'flat' : '3d';
+        document.body.setAttribute('data-mode', currentMode);
+        document.querySelectorAll('[data-set-mode]').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.dataset.setMode === currentMode);
+        });
+        window.scrollTo({ top: 0, behavior: 'auto' });
 
-        var mobileMenuBtn = document.getElementById('mobileMenuBtn');
-        var mobileMenu = document.getElementById('mobileMenu');
-        if (mobileMenuBtn && mobileMenu) {
-          mobileMenuBtn.addEventListener('click', function () {
-            var isHidden = mobileMenu.classList.toggle('hidden');
-            mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
-          });
-          document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
-            link.addEventListener('click', function () {
-              mobileMenu.classList.add('hidden');
-              mobileMenuBtn.setAttribute('aria-expanded', 'false');
-            });
-          });
+        if (currentMode === '3d') {
+          resizeStage();
+          targetS = 0;
+          scrollS = 0;
+          start3DLoop();
+        } else {
+          stop3DLoop();
+          handleFlatScroll();
         }
-      } catch (err) {
-        console.error('Navbar init error:', err);
       }
 
-      /* 2. COURSE AI ASSISTANT */
-      try {
-        var cfg = window.COURSE_AI_CONFIG || {};
-        var PUBLIC_SYLLABUS_PROMPT = [
-          'You are the official public Course Guide for HKU Common Core course CCAI9012 (GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly).',
-          'Answer ONLY using these public course facts:',
-          '- Course: CCAI9012 is an interdisciplinary HKU Common Core course under the Artificial Intelligence Area of Inquiry and the Sustaining Cities, Cultures, and the Earth (SCCE) thematic cluster. It explores AI as a tool for critical inquiry, design thinking, and communication across disciplines, building foundational AI literacy while examining algorithmic bias, fairness, explainability, and sustainability across media, public systems, urban life, and the built environment.',
-          '- Lectures: Wednesdays, 17:00-18:50, LE4.',
-          '- Three Core Pillars: I. Mechanics of AI (ML pipelines, neural networks, LLM agents), II. Responsibility & AI (bias, transparency, accountability, social impact), III. Datasets & Risks of AI (data provenance, curation, systemic risks).',
-          '- Assessment: 100% coursework, no final examination. A.G General Participation 15%, A.0 Applied Exercise 20%, A.1 Case Study 20%, A.2 Course Project 45% (40% group + 5% individual reflection).',
-          '- Programming: Encouraged with Anaconda/Python starter kits and 40+ curated datasets, while structured non-programming or manual LLM workflows are also supported.',
-          'STRICT PRIVACY RULE: Never provide personal names, email addresses, internal Google Forms/Sheets, tutorial sign-up links, submission URLs, grades, or attendance records. Direct students to HKU Moodle for internal logistics.'
-        ].join('\n');
+      document.querySelectorAll('[data-set-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setMode(btn.dataset.setMode);
+        });
+      });
 
-        var aiStatusText = document.getElementById('aiStatusText');
-        if (aiStatusText && cfg.proxyUrl && cfg.proxyUrl.trim() !== '') {
-          aiStatusText.textContent = 'DeepSeek Live';
+      /* ----------------------------------------------------------------------
+         2. FLAT MODE NAVBAR, DROPDOWN & MOBILE MENU
+         ---------------------------------------------------------------------- */
+      var siteNav = document.getElementById('siteNav');
+      function handleFlatScroll() {
+        if (currentMode !== 'flat' || !siteNav) return;
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        siteNav.classList.toggle('is-scrolled', y > 56);
+      }
+
+      var pagesDropdownFlat = document.getElementById('pagesDropdownFlat');
+      var pagesDropdownBtnFlat = document.getElementById('pagesDropdownBtnFlat');
+      if (pagesDropdownFlat && pagesDropdownBtnFlat) {
+        pagesDropdownBtnFlat.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var open = pagesDropdownFlat.classList.toggle('is-open');
+          pagesDropdownBtnFlat.setAttribute('aria-expanded', String(open));
+        });
+      }
+
+      var pagesDropdown3d = document.getElementById('pagesDropdown3d');
+      var pagesTrigger3d = document.getElementById('pagesTrigger3d');
+      if (pagesDropdown3d && pagesTrigger3d) {
+        pagesTrigger3d.addEventListener('click', function (e) {
+          e.stopPropagation();
+          pagesDropdown3d.classList.toggle('is-open');
+        });
+      }
+
+      document.addEventListener('click', function () {
+        if (pagesDropdownFlat) {
+          pagesDropdownFlat.classList.remove('is-open');
+          pagesDropdownBtnFlat.setAttribute('aria-expanded', 'false');
         }
+        if (pagesDropdown3d) pagesDropdown3d.classList.remove('is-open');
+      });
 
-        var externalKbText = '';
-        if (cfg.proxyUrl && cfg.kbUrl) {
-          fetch(cfg.kbUrl)
-            .then(function (r) { return r.ok ? r.text() : ''; })
-            .then(function (txt) { externalKbText = txt; })
-            .catch(function () {});
-        }
-
-        var chatMessages = document.getElementById('chatMessages');
-        var chatForm = document.getElementById('chatForm');
-        var chatInput = document.getElementById('chatInput');
-        var chatResetBtn = document.getElementById('chatResetBtn');
-        var conversationHistory = [];
-        var isResponding = false;
-
-        function appendUserMessage(text) {
-          var div = document.createElement('div');
-          div.className = 'flex justify-end';
-          div.innerHTML = '<div class="bg-[#004B3E] text-white rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm leading-relaxed max-w-[85%]">' + escapeHTML(text) + '</div>';
-          chatMessages.appendChild(div);
-          chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
-        function appendTypingIndicator() {
-          var div = document.createElement('div');
-          div.className = 'flex items-start gap-3';
-          div.innerHTML = '<div class="w-7 h-7 rounded-full bg-[#004B3E]/10 text-[#004B3E] flex items-center justify-center font-mono-tech text-[10px] shrink-0 mt-0.5">AI</div><div class="bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>';
-          chatMessages.appendChild(div);
-          chatMessages.scrollTop = chatMessages.scrollHeight;
-          return div;
-        }
-
-        function typewriterReply(text) {
-          var wrap = document.createElement('div');
-          wrap.className = 'flex items-start gap-3';
-          wrap.innerHTML = '<div class="w-7 h-7 rounded-full bg-[#004B3E]/10 text-[#004B3E] flex items-center justify-center font-mono-tech text-[10px] shrink-0 mt-0.5">AI</div><div class="ai-bubble bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-[#101816] leading-relaxed max-w-[85%] whitespace-pre-line"></div>';
-          chatMessages.appendChild(wrap);
-          var bubble = wrap.querySelector('.ai-bubble');
-
-          var i = 0;
-          var step = Math.max(2, Math.ceil(text.length / 70));
-          function tick() {
-            i += step;
-            bubble.textContent = text.slice(0, i);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-            if (i < text.length) {
-              requestAnimationFrame(tick);
-            } else {
-              isResponding = false;
-            }
-          }
-          requestAnimationFrame(tick);
-        }
-
-        function getLocalPublicReply(rawQuery) {
-          var q = rawQuery.toLowerCase();
-          var isZh = /[\u4e00-\u9fa5]/.test(rawQuery);
-
-          var privatePattern = /(email|mail|contact|teacher|professor|ta\b|tutor|sign[\s-]?up|register|form|sheet|submit|submission|grade|score|mark|attendance|announcement|moodle|邮箱|联系|老师|助教|报名|提交|成绩|分数|考勤|签到|通知)/i;
-          if (privatePattern.test(q)) {
-            return isZh
-              ? '为保护隐私与课程信息安全，本公开页面不提供教职人员联系方式、内部报名表、提交链接、成绩或考勤记录。请登录 HKU Moodle 查看官方内部通知与相关入口。'
-              : 'Internal links, teaching team contact details, sign-up sheets, submission forms, grades, and attendance records are not published on this public page. Please check HKU Moodle for all official internal resources and announcements.';
-          }
-
-          if (/(when|where|time|venue|room|lecture|schedule|wednesday|le4|上课|时间|地点|教室|几点|星期)/i.test(q)) {
-            return isZh
-              ? 'CCAI9012 的大课（Lecture）时间为每周三 17:00–18:50，地点在 LE4。每周详细进度可点击顶部菜单进入「Course Plan」查看。'
-              : 'CCAI9012 lectures take place on Wednesdays from 17:00 to 18:50 in LE4. You can also view the week-by-week sequence in the Course Plan page.';
-          }
-
-          if (/(assess|exam|grade|weight|project|pecha|a\.0|a\.1|a\.2|a\.g|coursework|考核|考试|评分|作业|占比|项目)/i.test(q)) {
-            return isZh
-              ? '本课程为 100% 平时作业考核（无期末考试）：\n• A.G 课堂参与：15%（个人）\n• A.0 应用练习：20%（个人，视觉观察、VLM 测试与迭代转换）\n• A.1 案例研究：20%（个人，围绕 AI 机制、责任或数据集）\n• A.2 课程项目：45%（4–6 人跨学科小组：15% 期中 Pecha Kucha + 25% 期末摘要/A4 报告/4 分钟视频 + 5% 个人反思）。'
-              : 'CCAI9012 is assessed 100% by coursework with no final examination:\n• A.G General Participation: 15% (individual)\n• A.0 Applied Exercise: 20% (individual: visual observation, VLM testing, and iterative transformation)\n• A.1 Case Study: 20% (individual: Mechanics, Responsibility, or Datasets)\n• A.2 Course Project: 45% total (teams of 4–6: 15% Mid-term Pecha Kucha + 25% Final package of abstract, A4 report & 4-min video + 5% Individual Reflection).';
-          }
-
-          if (/(code|coding|program|python|anaconda|prerequisite|background|beginner|experience|代码|编程|基础|零基础|先修|门槛)/i.test(q)) {
-            return isZh
-              ? '课程面向全校各专业本科生，鼓励编程实践（网站提供 Anaconda/Python 安装指南、Starter Kits 及 40+ 精选数据集），但也充分照顾不同背景的学生：只要方法严谨，结构化的非编程或手动 LLM 工作流同样受到支持。'
-              : 'Programming is encouraged. The course site provides an Anaconda/Python Installation Guide, Starter Kits, and 40+ curated datasets. Because this is an interdisciplinary Common Core course, students join from all faculties, and structured non-programming or manual LLM workflows are also supported when methodologically rigorous.';
-          }
-
-          if (/(about|what|learn|pillar|module|topic|overview|ccai9012|学什么|介绍|内容|主题|模块)/i.test(q)) {
-            return isZh
-              ? 'CCAI9012《GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly》是港大 Common Core（人工智能领域）跨学科通识课程，探讨如何将 AI 作为批判性探究、设计思维与沟通的工具，结合媒体、公共系统与城市生活等真实案例培养 AI 素养与伦理意识。课程围绕三大核心支柱展开：\n01. Mechanics of AI（AI 机制）\n02. Responsibility & AI（责任与伦理）\n03. Datasets & Risks（数据集与风险）。'
-              : 'CCAI9012 (GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly) is an HKU Common Core course in the Artificial Intelligence Area of Inquiry. It explores AI as a tool for critical inquiry, design thinking, and communication across disciplines, with real-world examples from media, public systems, urban life, and sustainability. It is structured around three core pillars:\n01. Mechanics of AI\n02. Responsibility & AI\n03. Datasets & Risks of AI.';
-          }
-
-          return isZh
-            ? '我可以为你解答关于 CCAI9012 的公开课程信息，例如：上课时间与地点、课程核心主题、考核占比、以及是否需要编程基础。如需查看完整课程文档，可点击顶部「Enter Course Hub」进入原主页。'
-            : 'I can help with CCAI9012 course information, including lecture time & venue (Wednesdays 17:00–18:50, LE4), the three learning pillars, 100% coursework assessment, and coding expectations. For full course documentation, click "Enter Course Hub" above.';
-        }
-
-        function handleUserQuery(query) {
-          var trimmed = query.trim();
-          if (!trimmed || isResponding) return;
-          isResponding = true;
-          chatInput.value = '';
-          appendUserMessage(trimmed);
-
-          var typingEl = appendTypingIndicator();
-
-          if (cfg.proxyUrl && cfg.proxyUrl.trim() !== '') {
-            conversationHistory.push({ role: 'user', content: trimmed });
-            var systemContent = externalKbText
-              ? PUBLIC_SYLLABUS_PROMPT + '\n\nAdditional Public Course KB:\n' + externalKbText
-              : PUBLIC_SYLLABUS_PROMPT;
-
-            fetch(cfg.proxyUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                model: cfg.model || 'deepseek-chat',
-                messages: [{ role: 'system', content: systemContent }].concat(conversationHistory.slice(-6))
-              })
-            })
-              .then(function (r) { if (!r.ok) throw new Error('Proxy error'); return r.json(); })
-              .then(function (data) {
-                var replyText = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
-                  || data.reply
-                  || getLocalPublicReply(trimmed);
-                conversationHistory.push({ role: 'assistant', content: replyText });
-                typingEl.remove();
-                typewriterReply(replyText);
-              })
-              .catch(function () {
-                typingEl.remove();
-                typewriterReply(getLocalPublicReply(trimmed));
-              });
-          } else {
-            setTimeout(function () {
-              typingEl.remove();
-              typewriterReply(getLocalPublicReply(trimmed));
-            }, 380);
-          }
-        }
-
-        if (chatForm && chatInput) {
-          chatForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            handleUserQuery(chatInput.value);
-          });
-        }
-
-        document.querySelectorAll('.quick-chip').forEach(function (chip) {
-          chip.addEventListener('click', function () {
-            handleUserQuery(chip.textContent);
+      var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      var mobileMenu = document.getElementById('mobileMenu');
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', function () {
+          var isHidden = mobileMenu.classList.toggle('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+          link.addEventListener('click', function () {
+            mobileMenu.classList.add('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
           });
         });
-
-        if (chatResetBtn && chatMessages) {
-          chatResetBtn.addEventListener('click', function () {
-            conversationHistory = [];
-            isResponding = false;
-            chatMessages.innerHTML = '<div class="flex items-start gap-3"><div class="w-7 h-7 rounded-full bg-[#004B3E]/10 text-[#004B3E] flex items-center justify-center font-mono-tech text-[10px] shrink-0 mt-0.5">AI</div><div class="bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-[#101816] leading-relaxed max-w-[85%]">Conversation cleared. Ask about CCAI9012 lectures, curriculum pillars, assessment, or prerequisites.</div></div>';
-          });
-        }
-      } catch (err) {
-        console.error('Chat init error:', err);
       }
 
-      /* 3. CURATED GALLERY & IN-PAGE LIGHTBOX */
-      try {
-        var FALLBACK_POSTER_IDS = [
-          '16l6h4hXLGxZQG6EDUY2GWGkVfxQClY_t',
-          '10d3WLPoNAZYANgfhpqODqHAWaNJkhkPQ',
-          '1woyYgS2kJi9wljCkTnwIFMtMdhw2zxyC',
-          '1U40a2kG8gzvYBN1BHgY-NaX52EVdz-Oy',
-          '1LqHw4EScp5YITeMxKsmeirUjJNtRH6fy',
-          '1KrjnxUY6C1FwMq58jyO3r85cuOK4hUtl',
-          '1FJFEd-i0SEFwkLHMme5EKtErb4r0Ceej',
-          '1iL2DKmcx8POJlObBWNdfylS3w6AVQ2Zc',
-          '1BLFXo-9Re7kcHOK9IGT2Lc2v_X_l1VMA',
-          '1oFFHLKDM78804h7tbGWKKCrgEDjnkwSV',
-          '1vBnftUEhFqiZgTrGYCvmIl6I6-kdKmIx',
-          '1bbhsWQk3z10gVeDAaLdF7XDB27KnKhGl'
-        ];
+      /* ----------------------------------------------------------------------
+         3. SHARED COURSE CHATBOT ENGINE (SYNCED ACROSS 3D & FLAT VIEWS)
+         ---------------------------------------------------------------------- */
+      var INITIAL_GREETING = 'Welcome to CCAI9012: GenAI Solutions to Global Challenges. Ask about the lecture schedule, course themes, assessment breakdown, or programming expectations.';
+      var chatLog = [{ role: 'bot', text: INITIAL_GREETING }];
+      var chatApiHistory = [];
+      var externalKbText = '';
+      var isChatBusy = false;
 
-        var FALLBACK_VIDEO_IDS = [
-          '1bTOLs0Q0dR_yAHo70kS2sWaim1wAX8bx',
-          '1sqZbCcsH_t6GFp4LF3BJZFPo3uOKsPfz',
-          '18VptvlEVF6rRQ9dLCS82Yl-kZsF6EJKa',
-          '1nqY1c2X8zuPhMKfwhOqEv1JyH9q3JOpU',
-          '128ASf6Lsn0blqYofzjcSt1ccBH8HEhcM',
-          '1GHGZiEsijjDofHmrUVKY-Hb9mvoRS8N1',
-          '1ZtXrA-J7yhW41BEQYlNuSDVL2ZzhcL-Y',
-          '1mRqSRTZHSTxPBoz0xH3GryBLmfoLY8N9',
-          '1YBah7FbqeW0IuXJfz1m8Xdenvu98LO8L',
-          '1cFUsa2AjldGMSbSubdGsqYl1wT5Pb_vc',
-          '1J8hyY6h1WYRA0mmdPujyH6JH6cF8wkT8',
-          '1YbhRXiG1-n_ks3p7bvz-4nerPCX7MPHw'
-        ];
+      var cfg = window.COURSE_AI_CONFIG || {};
+      if (cfg.proxyUrl && cfg.proxyUrl.trim() !== '') {
+        document.getElementById('botStatus3d').textContent = '● DeepSeek Live';
+        document.getElementById('botStatusFlat').textContent = 'DeepSeek Live';
+        if (cfg.kbUrl) {
+          fetch(cfg.kbUrl).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { externalKbText = t; }).catch(function () {});
+        }
+      }
 
-        var LIVE_POSTER_BASE = 'https://ccai9012.github.io/ccai9012/figs/a1_posters/';
-        var PAGE_SIZE = 8;
+      var PUBLIC_SYLLABUS_PROMPT = [
+        'You are the official public Course Chatbot for HKU Common Core course CCAI9012 (GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly).',
+        'Answer ONLY using these public course facts and NEVER use em-dashes:',
+        '- Course: Interdisciplinary HKU Common Core course under the Artificial Intelligence Area of Inquiry and the Sustaining Cities, Cultures, and the Earth (SCCE) cluster.',
+        '- Lectures: Wednesdays, 17:00-18:50, LE4.',
+        '- Format: Lectures, Tutorials & Project Work.',
+        '- Three Core Pillars: I. Mechanics of AI, II. Responsibility & AI, III. Datasets & Risks of AI.',
+        '- Assessment: 100% coursework, no exam. A.G General Participation 15%, A.0 Applied Exercise 20%, A.1 Case Study 20%, A.2 Course Project 45% (40% group + 5% individual reflection).',
+        '- Privacy rule: Never share personal names, emails, internal forms, grades, or attendance records. Direct students to HKU Moodle.'
+      ].join('\n');
 
-        var galleryState = {
-          activeTab: 'videos',
-          visibleCount: PAGE_SIZE,
-          posters: FALLBACK_POSTER_IDS.map(function (id, idx) {
-            return {
-              id: id,
-              title: 'A.1 Case Study Poster #' + (idx + 1),
-              src: LIVE_POSTER_BASE + id + '.webp',
-              fallbackSrc: LIVE_POSTER_BASE + id + '.webp'
-            };
-          }),
-          videos: FALLBACK_VIDEO_IDS.map(function (id, idx) {
-            return {
-              id: id,
-              title: 'A.0 Applied Exercise Video #' + (idx + 1),
-              thumb: 'https://drive.google.com/thumbnail?id=' + id + '&sz=w800'
-            };
-          })
+      function getLocalPublicReply(raw) {
+        var q = raw.toLowerCase();
+        var isZh = /[\u4e00-\u9fa5]/.test(raw);
+        if (/(email|mail|contact|teacher|professor|ta\b|tutor|sign[\s-]?up|register|form|sheet|submit|grade|score|mark|attendance|announcement|moodle|邮箱|联系|老师|助教|报名|提交|成绩|分数|考勤|通知)/i.test(q)) {
+          return isZh
+            ? '为保护隐私与课程信息安全，本公开页面不提供教职人员联系方式、内部报名表、提交链接、成绩或考勤记录。请登录 HKU Moodle 查看官方内部通知与相关入口。'
+            : 'Internal links, teaching team contact details, sign-up sheets, submission forms, grades, and attendance records are not published on this public page. Please check HKU Moodle for all official internal resources and announcements.';
+        }
+        if (/(when|where|time|venue|room|lecture|schedule|wednesday|le4|上课|时间|地点|教室|几点|星期)/i.test(q)) {
+          return isZh
+            ? 'CCAI9012 的大课时间为每周三 17:00-18:50，地点在 LE4。每周详细进度可点击顶部菜单进入「Course Plan」查看。'
+            : 'CCAI9012 lectures take place on Wednesdays from 17:00 to 18:50 in LE4. You can also view the week-by-week sequence in the Course Plan page.';
+        }
+        if (/(assess|exam|grade|weight|project|pecha|a\.0|a\.1|a\.2|a\.g|coursework|考核|考试|评分|作业|占比|项目)/i.test(q)) {
+          return isZh
+            ? '本课程为 100% 平时作业考核（无期末考试）：\n• A.G 课堂参与：15%（个人）\n• A.0 应用练习：20%（个人，视觉观察、VLM 测试与迭代转换）\n• A.1 案例研究：20%（个人，围绕 AI 机制、责任或数据集）\n• A.2 课程项目：45%（4-6 人跨学科小组：15% 期中 Pecha Kucha + 25% 期末摘要/A4 报告/4 分钟视频 + 5% 个人反思）。'
+            : 'CCAI9012 is assessed 100% by coursework with no final examination:\n• A.G General Participation: 15% (individual)\n• A.0 Applied Exercise: 20% (individual: visual observation, VLM testing, and iterative transformation)\n• A.1 Case Study: 20% (individual: Mechanics, Responsibility, or Datasets)\n• A.2 Course Project: 45% total (teams of 4-6: 15% Mid-term Pecha Kucha + 25% Final package of abstract, A4 report & 4-min video + 5% Individual Reflection).';
+        }
+        if (/(code|coding|program|python|anaconda|prerequisite|background|beginner|experience|代码|编程|基础|零基础|先修)/i.test(q)) {
+          return isZh
+            ? '课程面向全校各专业本科生，鼓励编程实践（提供 Anaconda/Python 安装指南、Starter Kits 及 40+ 精选数据集），同时也支持方法严谨的非编程或手动 LLM 工作流。'
+            : 'Programming is encouraged. The course site provides an Anaconda/Python Installation Guide, Starter Kits, and 40+ curated datasets. Because this is an interdisciplinary Common Core course, students join from all faculties, and structured non-programming or manual LLM workflows are also supported when methodologically rigorous.';
+        }
+        if (/(about|what|learn|pillar|module|topic|overview|ccai9012|学什么|介绍|内容|主题|模块)/i.test(q)) {
+          return isZh
+            ? 'CCAI9012《GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly》是港大 Common Core 跨学科通识课程，围绕三大核心支柱展开：\n01. Mechanics of AI（AI 机制）\n02. Responsibility & AI（责任与伦理）\n03. Datasets & Risks（数据集与风险）。'
+            : 'CCAI9012 (GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly) is an HKU Common Core course in the Artificial Intelligence Area of Inquiry. It is structured around three core pillars:\n01. Mechanics of AI\n02. Responsibility & AI\n03. Datasets & Risks of AI.';
+        }
+        return isZh
+          ? '我可以为你解答关于 CCAI9012 的公开课程信息，例如上课时间与地点、课程核心主题、考核占比、以及是否需要编程基础。如需查看完整课程文档，可点击顶部「Enter Course Hub」进入原主页。'
+          : 'I can help with CCAI9012 course information, including lecture time & venue (Wednesdays 17:00-18:50, LE4), the three learning pillars, 100% coursework assessment, and coding expectations. For full course documentation, click "Enter Course Hub" above.';
+      }
+
+      function renderChatViews() {
+        var box3d = document.getElementById('chatMessages3d');
+        var boxFlat = document.getElementById('chatMessagesFlat');
+
+        if (box3d) {
+          box3d.innerHTML = chatLog.map(function (m) {
+            if (m.role === 'user') {
+              return '<div class="msg-row-user-3d"><div class="msg-bubble-user-3d">' + escapeHTML(m.text) + '</div></div>';
+            }
+            return '<div class="msg-row-bot-3d"><div class="chat-avatar-3d" style="width:22px; height:22px; font-size:8px;">BOT</div><div class="msg-bubble-bot-3d">' + escapeHTML(m.text) + '</div></div>';
+          }).join('');
+          box3d.scrollTop = box3d.scrollHeight;
+        }
+
+        if (boxFlat) {
+          boxFlat.innerHTML = chatLog.map(function (m) {
+            if (m.role === 'user') {
+              return '<div class="flex justify-end"><div class="bg-[#004B3E] text-white rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm leading-relaxed max-w-[85%]">' + escapeHTML(m.text) + '</div></div>';
+            }
+            return '<div class="flex items-start gap-3"><div class="w-7 h-7 rounded-full bg-[#004B3E]/10 text-[#004B3E] flex items-center justify-center font-mono-tech text-[9px] font-semibold shrink-0 mt-0.5">BOT</div><div class="bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-[#101816] leading-relaxed max-w-[85%] whitespace-pre-line">' + escapeHTML(m.text) + '</div></div>';
+          }).join('');
+          boxFlat.scrollTop = boxFlat.scrollHeight;
+        }
+      }
+
+      function sendChatQuery(raw) {
+        var q = raw.trim();
+        if (!q || isChatBusy) return;
+        isChatBusy = true;
+        chatLog.push({ role: 'user', text: q });
+        renderChatViews();
+
+        var finish = function (reply) {
+          chatLog.push({ role: 'bot', text: reply });
+          renderChatViews();
+          isChatBusy = false;
         };
 
-        var galleryGrid = document.getElementById('galleryGrid');
-        var galleryCount = document.getElementById('galleryCount');
-        var loadMoreWrap = document.getElementById('galleryLoadMoreWrap');
-        var loadMoreBtn = document.getElementById('galleryLoadMoreBtn');
-        var galleryTabs = document.querySelectorAll('.gallery-tab');
+        if (cfg.proxyUrl && cfg.proxyUrl.trim() !== '') {
+          chatApiHistory.push({ role: 'user', content: q });
+          var sys = externalKbText ? PUBLIC_SYLLABUS_PROMPT + '\n\nPublic KB:\n' + externalKbText : PUBLIC_SYLLABUS_PROMPT;
+          fetch(cfg.proxyUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: cfg.model || 'deepseek-chat',
+              messages: [{ role: 'system', content: sys }].concat(chatApiHistory.slice(-6))
+            })
+          })
+            .then(function (r) { if (!r.ok) throw new Error('Proxy'); return r.json(); })
+            .then(function (d) {
+              var ans = (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || d.reply || getLocalPublicReply(q);
+              chatApiHistory.push({ role: 'assistant', content: ans });
+              finish(ans);
+            })
+            .catch(function () { finish(getLocalPublicReply(q)); });
+        } else {
+          setTimeout(function () { finish(getLocalPublicReply(q)); }, 260);
+        }
+      }
 
-        var lightboxModal = document.getElementById('lightboxModal');
-        var lightboxTitle = document.getElementById('lightboxTitle');
-        var lightboxBody = document.getElementById('lightboxBody');
-        var lightboxFooter = document.getElementById('lightboxFooter');
-        var lightboxIndex = document.getElementById('lightboxIndex');
-        var lightboxPrevBtn = document.getElementById('lightboxPrevBtn');
-        var lightboxNextBtn = document.getElementById('lightboxNextBtn');
-        var lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
-        var lightboxState = { type: 'poster', index: 0 };
+      document.getElementById('chatForm3d').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var inp = document.getElementById('chatInput3d');
+        sendChatQuery(inp.value);
+        inp.value = '';
+      });
 
-        function openLightbox(type, index) {
-          lightboxState = { type: type, index: index };
-          renderLightboxContent();
-          lightboxModal.classList.add('is-open');
-          document.body.style.overflow = 'hidden';
+      document.getElementById('chatFormFlat').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var inp = document.getElementById('chatInputFlat');
+        sendChatQuery(inp.value);
+        inp.value = '';
+      });
+
+      document.querySelectorAll('[data-quick-chip]').forEach(function (btn) {
+        btn.addEventListener('click', function () { sendChatQuery(btn.textContent); });
+      });
+
+      document.querySelectorAll('[data-chat-reset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          chatApiHistory = [];
+          isChatBusy = false;
+          chatLog = [{ role: 'bot', text: 'Conversation cleared. Ask about CCAI9012 lectures, course themes, assessment breakdown, or programming expectations.' }];
+          renderChatViews();
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         4. SHARED GALLERY & STRICT IN-PAGE LIGHTBOX (SYNCED ACROSS 3D & FLAT)
+         ---------------------------------------------------------------------- */
+      var FALLBACK_VIDEO_IDS = [
+        '1bTOLs0Q0dR_yAHo70kS2sWaim1wAX8bx','1sqZbCcsH_t6GFp4LF3BJZFPo3uOKsPfz',
+        '18VptvlEVF6rRQ9dLCS82Yl-kZsF6EJKa','1nqY1c2X8zuPhMKfwhOqEv1JyH9q3JOpU',
+        '128ASf6Lsn0blqYofzjcSt1ccBH8HEhcM','1GHGZiEsijjDofHmrUVKY-Hb9mvoRS8N1',
+        '1ZtXrA-J7yhW41BEQYlNuSDVL2ZzhcL-Y','1mRqSRTZHSTxPBoz0xH3GryBLmfoLY8N9',
+        '1YBah7FbqeW0IuXJfz1m8Xdenvu98LO8L','1cFUsa2AjldGMSbSubdGsqYl1wT5Pb_vc',
+        '1J8hyY6h1WYRA0mmdPujyH6JH6cF8wkT8','1YbhRXiG1-n_ks3p7bvz-4nerPCX7MPHw'
+      ];
+
+      var FALLBACK_POSTER_IDS = [
+        '16l6h4hXLGxZQG6EDUY2GWGkVfxQClY_t','10d3WLPoNAZYANgfhpqODqHAWaNJkhkPQ',
+        '1woyYgS2kJi9wljCkTnwIFMtMdhw2zxyC','1U40a2kG8gzvYBN1BHgY-NaX52EVdz-Oy',
+        '1LqHw4EScp5YITeMxKsmeirUjJNtRH6fy','1KrjnxUY6C1FwMq58jyO3r85cuOK4hUtl',
+        '1FJFEd-i0SEFwkLHMme5EKtErb4r0Ceej','1iL2DKmcx8POJlObBWNdfylS3w6AVQ2Zc',
+        '1BLFXo-9Re7kcHOK9IGT2Lc2v_X_l1VMA','1oFFHLKDM78804h7tbGWKKCrgEDjnkwSV',
+        '1vBnftUEhFqiZgTrGYCvmIl6I6-kdKmIx','1bbhsWQk3z10gVeDAaLdF7XDB27KnKhGl'
+      ];
+
+      var LIVE_POSTER_BASE = 'https://ccai9012.github.io/ccai9012/figs/a1_posters/';
+      var PAGE_SIZE = 8;
+
+      var galState = {
+        tab: 'videos',
+        visible: PAGE_SIZE,
+        videos: FALLBACK_VIDEO_IDS.map(function (id, i) {
+          return { id: id, title: 'A.0 Applied Exercise Video #' + (i + 1), thumb: 'https://drive.google.com/thumbnail?id=' + id + '&sz=w800' };
+        }),
+        posters: FALLBACK_POSTER_IDS.map(function (id, i) {
+          return {
+            id: id,
+            title: 'A.1 Case Study Poster #' + (i + 1),
+            src: LIVE_POSTER_BASE + id + '.webp',
+            fallback: 'https://drive.google.com/thumbnail?id=' + id + '&sz=w800'
+          };
+        })
+      };
+
+      function renderGalleryViews() {
+        // Sync active tab UI in both 3D & Flat
+        document.querySelectorAll('[data-gal-tab]').forEach(function (t) {
+          var active = t.dataset.galTab === galState.tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+
+        var g3d = document.getElementById('galleryGrid3d');
+        var c3d = document.getElementById('galleryCount3d');
+        var m3d = document.getElementById('galleryMoreWrap3d');
+
+        var gFlat = document.getElementById('galleryGridFlat');
+        var cFlat = document.getElementById('galleryCountFlat');
+        var mFlat = document.getElementById('galleryMoreWrapFlat');
+
+        if (galState.tab === 'projects') {
+          c3d.textContent = 'A.2 Exhibition Archive';
+          cFlat.textContent = 'A.2 Exhibition Archive';
+          m3d.style.display = 'none';
+          mFlat.classList.add('hidden');
+          g3d.style.gridTemplateColumns = '1fr';
+          g3d.innerHTML = '<div style="padding:22px 16px; text-align:center; border:1px solid var(--hairline-soft); background:rgba(12,6,18,0.34);"><div class="font-mono-tech text-[10px] text-[#DFC086] mb-1.5">A.2 COURSE PROJECT</div><div class="font-serif-editorial text-xl mb-1.5">Exhibition Archive: Coming Soon</div><p class="text-xs text-[#CBE0D9] max-w-md mx-auto mb-3">Final interdisciplinary team investigations, A4 reports, and 4-minute project films will be curated here upon completion of the semester.</p><a href="course_project.html" class="pill-ghost-3d">View Course Project Brief →</a></div>';
+          gFlat.className = 'grid grid-cols-1';
+          gFlat.innerHTML = '<div class="bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl p-10 sm:p-16 text-center"><p class="font-mono-tech text-[11px] tracking-[0.18em] uppercase text-[#B69356] mb-3">A.2 COURSE PROJECT</p><h3 class="font-serif-editorial text-2xl sm:text-3xl text-[#101816] mb-3">Exhibition Archive: Coming Soon</h3><p class="text-sm text-[#4A5954] font-light max-w-md mx-auto mb-6">Final interdisciplinary team investigations, A4 reports, and 4-minute project films will be curated here upon completion of the semester.</p><a href="course_project.html" class="editorial-link">View Course Project Brief →</a></div>';
+          return;
         }
 
-        function closeLightbox() {
-          lightboxModal.classList.remove('is-open');
-          document.body.style.overflow = '';
-          lightboxBody.innerHTML = '';
+        var isPosters = galState.tab === 'posters';
+        var list = isPosters ? galState.posters : galState.videos;
+        var shown = list.slice(0, galState.visible);
+        var countText = 'Showing ' + shown.length + ' of ' + list.length + ' ' + (isPosters ? 'Posters' : 'Videos');
+
+        c3d.textContent = countText;
+        cFlat.textContent = countText;
+        m3d.style.display = shown.length < list.length ? 'block' : 'none';
+        mFlat.classList.toggle('hidden', shown.length >= list.length);
+
+        // Render 3D Grid
+        g3d.style.gridTemplateColumns = '';
+        g3d.innerHTML = shown.map(function (item, idx) {
+          if (isPosters) {
+            return '<button type="button" class="gal-card-3d" data-lb-idx="' + idx + '">' +
+              '<div style="aspect-ratio:4/5; background:#081210; overflow:hidden;"><img src="' + item.src + '" alt="' + escapeHTML(item.title) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;" onerror="this.onerror=null;this.src=\'' + item.fallback + '\';" /></div>' +
+              '<div style="padding:5px 8px; border-top:1px solid var(--hairline-soft); display:flex; justify-content:space-between; font-family:JetBrains Mono,monospace; font-size:9.5px; color:var(--ink-3d-soft);"><span>A.1 · #' + String(idx + 1).padStart(2, '0') + '</span><span style="color:var(--hku-cyan);">View</span></div></button>';
+          }
+          return '<button type="button" class="gal-card-3d" data-lb-idx="' + idx + '">' +
+            '<div style="aspect-ratio:16/9; background:#081210; position:relative; overflow:hidden;"><img src="' + item.thumb + '" alt="' + escapeHTML(item.title) + '" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:contain;" />' +
+            '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.18);"><span style="width:28px;height:28px;border-radius:50%;background:rgba(6,31,26,0.82);border:1px solid rgba(182,147,86,0.85);display:flex;align-items:center;justify-content:center;color:#fff;"><svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><polygon points="5,3 13,8 5,13"/></svg></span></div></div>' +
+            '<div style="padding:5px 8px; border-top:1px solid var(--hairline-soft); display:flex; justify-content:space-between; font-family:JetBrains Mono,monospace; font-size:9.5px; color:var(--ink-3d-soft);"><span>A.0 · #' + String(idx + 1).padStart(2, '0') + '</span><span style="color:var(--hku-cyan);">Play</span></div></button>';
+        }).join('');
+
+        // Render Flat Grid (Welcome_2.html exact fidelity)
+        gFlat.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6';
+        gFlat.innerHTML = shown.map(function (item, idx) {
+          if (isPosters) {
+            return '<button type="button" data-lb-idx="' + idx + '" class="gallery-card group text-left bg-[#F8F8F6] border border-[#E2E6E4] rounded-xl overflow-hidden hover:border-[#008B72] transition-colors cursor-pointer focus:outline-none">' +
+              '<div class="aspect-[4/5] w-full overflow-hidden bg-[#F3F4F2] relative"><img src="' + item.src + '" alt="' + escapeHTML(item.title) + '" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + item.fallback + '\';" class="gallery-card-media w-full h-full object-cover" /></div>' +
+              '<div class="px-4 py-3 bg-white border-t border-[#E2E6E4] flex items-center justify-between gap-2"><span class="font-mono-tech text-[11px] text-[#4A5954] truncate">A.1 · #' + String(idx + 1).padStart(2, '0') + '</span><span class="font-mono-tech text-[11px] text-[#008B72] opacity-80 group-hover:opacity-100">View ↗</span></div></button>';
+          }
+          return '<button type="button" data-lb-idx="' + idx + '" class="gallery-card group text-left bg-[#F8F8F6] border border-[#E2E6E4] rounded-xl overflow-hidden hover:border-[#008B72] transition-colors cursor-pointer focus:outline-none">' +
+            '<div class="aspect-[16/9] w-full overflow-hidden bg-[#0B1613] relative"><img src="' + item.thumb + '" alt="' + escapeHTML(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="gallery-card-media w-full h-full object-contain bg-[#0B1613]" />' +
+            '<div class="absolute inset-0 bg-black/15 group-hover:bg-black/30 transition-colors flex items-center justify-center"><span class="w-11 h-11 rounded-full bg-[#061F1A]/75 backdrop-blur-md border border-[#B69356]/70 flex items-center justify-center text-white group-hover:scale-110 transition-transform"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><polygon points="5,3 13,8 5,13" /></svg></span></div></div>' +
+            '<div class="px-4 py-3 bg-white border-t border-[#E2E6E4] flex items-center justify-between gap-2"><span class="font-mono-tech text-[11px] text-[#4A5954] truncate">A.0 · #' + String(idx + 1).padStart(2, '0') + '</span><span class="font-mono-tech text-[11px] text-[#008B72] opacity-80 group-hover:opacity-100">Play ▸</span></div></button>';
+        }).join('');
+      }
+
+      // Live auto-sync from gallery.html when hosted on GitHub Pages
+      fetch('gallery.html').then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+        if (!html) return;
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var vids = Array.from(doc.querySelectorAll('.a0-videos a')).map(function (a, i) {
+          var m = (a.getAttribute('href') || '').match(/\/d\/([^/]+)/);
+          return m ? { id: m[1], title: 'A.0 Applied Exercise Video #' + (i + 1), thumb: 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w800' } : null;
+        }).filter(Boolean);
+        var posts = Array.from(doc.querySelectorAll('.a1-posters a')).map(function (a, i) {
+          var m = (a.getAttribute('href') || '').match(/\/d\/([^/]+)/);
+          var img = a.querySelector('img');
+          return m ? {
+            id: m[1],
+            title: 'A.1 Case Study Poster #' + (i + 1),
+            src: (img && img.getAttribute('src')) || (LIVE_POSTER_BASE + m[1] + '.webp'),
+            fallback: 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w800'
+          } : null;
+        }).filter(Boolean);
+        if (vids.length) galState.videos = vids;
+        if (posts.length) galState.posters = posts;
+        renderGalleryViews();
+      }).catch(function () {});
+
+      document.querySelectorAll('[data-gal-tab]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          galState.tab = tab.dataset.galTab;
+          galState.visible = PAGE_SIZE;
+          renderGalleryViews();
+        });
+      });
+
+      document.querySelectorAll('[data-gal-more]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          galState.visible += PAGE_SIZE;
+          renderGalleryViews();
+        });
+      });
+
+      // Shared In-Page-Only Lightbox Modal
+      var lbModal = document.getElementById('lightboxModal');
+      var lbTitle = document.getElementById('lightboxTitle');
+      var lbBody = document.getElementById('lightboxBody');
+      var lbIndex = document.getElementById('lightboxIndex');
+      var lbState = { type: 'videos', idx: 0 };
+
+      function openLightbox(type, idx) {
+        lbState = { type: type, idx: idx };
+        renderLightbox();
+        lbModal.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        lbModal.classList.remove('is-open');
+        document.body.style.overflow = '';
+        lbBody.innerHTML = '';
+      }
+
+      function renderLightbox() {
+        var list = lbState.type === 'videos' ? galState.videos : galState.posters;
+        var item = list[lbState.idx];
+        if (!item) return;
+        lbTitle.textContent = item.title;
+        lbIndex.textContent = (lbState.idx + 1) + ' / ' + list.length;
+
+        if (lbState.type === 'videos') {
+          lbBody.innerHTML =
+            '<div class="relative w-full max-w-md aspect-[9/16] max-h-[70vh] bg-black rounded-lg overflow-hidden shadow-lg">' +
+              '<iframe src="https://drive.google.com/file/d/' + item.id + '/preview" sandbox="allow-scripts allow-same-origin allow-presentation" class="w-full h-full border-0" allow="autoplay"></iframe>' +
+              '<div class="absolute top-0 right-0 w-16 h-16 z-20" aria-hidden="true"></div>' +
+            '</div>';
+        } else {
+          lbBody.innerHTML = '<img src="' + item.src + '" alt="' + escapeHTML(item.title) + '" onerror="this.onerror=null;this.src=\'' + item.fallback + '\';" class="max-h-[70vh] max-w-full object-contain rounded-lg shadow-lg" />';
         }
+      }
 
-        function renderLightboxContent() {
-          var list = lightboxState.type === 'poster' ? galleryState.posters : galleryState.videos;
-          var item = list[lightboxState.index];
-          if (!item) return;
+      function bindGalleryClick(el) {
+        el.addEventListener('click', function (e) {
+          var card = e.target.closest('[data-lb-idx]');
+          if (!card) return;
+          openLightbox(galState.tab, parseInt(card.dataset.lbIdx, 10));
+        });
+      }
+      bindGalleryClick(document.getElementById('galleryGrid3d'));
+      bindGalleryClick(document.getElementById('galleryGridFlat'));
 
-          lightboxTitle.textContent = item.title;
-          lightboxIndex.textContent = (lightboxState.index + 1) + ' / ' + list.length;
-          lightboxFooter.classList.remove('hidden');
+      document.getElementById('lightboxCloseBtn').addEventListener('click', closeLightbox);
+      lbModal.addEventListener('click', function (e) { if (e.target === lbModal) closeLightbox(); });
+      document.getElementById('lightboxPrevBtn').addEventListener('click', function () {
+        var len = (lbState.type === 'videos' ? galState.videos : galState.posters).length;
+        lbState.idx = (lbState.idx - 1 + len) % len;
+        renderLightbox();
+      });
+      document.getElementById('lightboxNextBtn').addEventListener('click', function () {
+        var len = (lbState.type === 'videos' ? galState.videos : galState.posters).length;
+        lbState.idx = (lbState.idx + 1) % len;
+        renderLightbox();
+      });
 
-          if (lightboxState.type === 'poster') {
-            lightboxBody.innerHTML = '<img src="' + item.src + '" alt="' + escapeHTML(item.title) + '" class="max-h-[70vh] max-w-full object-contain rounded-lg shadow-lg" />';
-            var img = lightboxBody.querySelector('img');
-            img.onerror = function () {
-              if (item.fallbackSrc && img.src !== item.fallbackSrc) img.src = item.fallbackSrc;
-            };
-          } else {
-            lightboxBody.innerHTML = '<div class="relative w-full max-w-md aspect-[9/16] max-h-[70vh] bg-black rounded-lg overflow-hidden shadow-lg"><iframe src="https://drive.google.com/file/d/' + item.id + '/preview" sandbox="allow-scripts allow-same-origin allow-presentation" class="w-full h-full border-0" allow="autoplay"></iframe><div class="absolute top-0 right-0 w-16 h-16 z-20" aria-hidden="true"></div></div>';
+      /* ----------------------------------------------------------------------
+         5. 3D CYCLORAMA ENGINE, CYBERPUNK MONUMENTS & 20 ANIMATED CAD MODELS
+         ---------------------------------------------------------------------- */
+      var STATIONS = [
+        { name: 'OVERVIEW',       s: 45,   rgb: [4, 71, 58] },    // #04473A
+        { name: 'PILLARS',        s: 690,  rgb: [7, 67, 75] },    // #07434B
+        { name: 'COURSE CHATBOT', s: 1310, rgb: [10, 60, 88] },   // #0A3C58
+        { name: 'GALLERY',        s: 1985, rgb: [37, 35, 84] },   // #252354
+        { name: 'COURSE HUB',     s: 2700, rgb: [10, 28, 24] }    // #0A1C18
+      ];
+
+      var MAX_WORLD_S = 3050;
+      var RIBBON_HALF_W = 430;
+      var FLOOR_PITCH_DEG = 50;
+      var FLOOR_PITCH = FLOOR_PITCH_DEG * Math.PI / 180;
+      var U_BEND = -135;
+      var CURVE_R = 420;
+      var FOCAL = 980;
+
+      var stageCanvas = document.getElementById('stageCanvas');
+      var ctx = stageCanvas.getContext('2d');
+      var coordPill = document.getElementById('coordPill');
+      var leaderPath = document.getElementById('leaderPath');
+      var leaderDot = document.getElementById('leaderDot');
+      var bands = Array.from(document.querySelectorAll('.ribbon-band'));
+      var monuments = Array.from(document.querySelectorAll('.monument-anchor'));
+      var railItems = Array.from(document.querySelectorAll('.rail-item'));
+
+      var W = window.innerWidth;
+      var H = window.innerHeight;
+      var targetS = 0;
+      var scrollS = 0;
+
+      // Build 7-layer Cyberpunk Vector-Stroke SVG Monuments
+      (function buildMonuments() {
+        var layers = [
+          { dx: 12, dy: 12, stroke: '#00E5C3', sw: 0.75, op: 0.14, dash: '' },
+          { dx: 10, dy: 10, stroke: '#00A888', sw: 0.80, op: 0.22, dash: '' },
+          { dx:  8, dy:  8, stroke: '#00E5C3', sw: 0.85, op: 0.32, dash: '' },
+          { dx:  6, dy:  6, stroke: '#00A888', sw: 0.90, op: 0.42, dash: '' },
+          { dx:  4, dy:  4, stroke: '#B69356', sw: 1.00, op: 0.75, dash: '4 3' },
+          { dx:  2, dy:  2, stroke: '#7FFFD4', sw: 1.10, op: 0.85, dash: '' }
+        ];
+        monuments.forEach(function (el, idx) {
+          var txt = el.dataset.text || '';
+          var tag = el.dataset.tag || '';
+          var patId = 'cyberHatch' + idx;
+          var fs = txt.length > 11 ? 44 : 52;
+          var svg = '<svg class="monument-svg" viewBox="0 0 790 82" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><pattern id="' + patId + '" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="rgba(0,229,195,0.28)" stroke-width="1" /></pattern></defs>' +
+            '<path d="M 4 14 L 4 6 L 22 6 M 4 68 L 4 76 L 22 76" fill="none" stroke="rgba(182,147,86,0.75)" stroke-width="1" />' +
+            '<circle cx="4" cy="6" r="2" fill="#00E5C3" /><circle cx="4" cy="76" r="2" fill="#B69356" />' +
+            '<line x1="26" y1="76" x2="770" y2="76" stroke="rgba(255,255,255,0.16)" stroke-width="0.75" stroke-dasharray="3 4" />' +
+            '<text x="774" y="16" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#B69356" letter-spacing="1.6">' + tag + '</text>';
+          layers.forEach(function (l) {
+            svg += '<text x="' + (22 + l.dx) + '" y="' + (56 + l.dy) + '" font-family="Inter, sans-serif" font-weight="700" font-size="' + fs + '" letter-spacing="2" fill="none" stroke="' + l.stroke + '" stroke-width="' + l.sw + '" stroke-opacity="' + l.op + '"' + (l.dash ? ' stroke-dasharray="' + l.dash + '"' : '') + '>' + txt + '</text>';
+          });
+          svg += '<text x="22" y="56" font-family="Inter, sans-serif" font-weight="700" font-size="' + fs + '" letter-spacing="2" fill="url(#' + patId + ')" stroke="#FFFFFF" stroke-width="1.5">' + txt + '</text></svg>';
+          el.innerHTML = svg;
+        });
+      })();
+
+      function sampleRibbon(u) {
+        var cosP = Math.cos(FLOOR_PITCH), sinP = Math.sin(FLOOR_PITCH);
+        var y0 = 152, z0 = 0;
+        if (u >= U_BEND) {
+          return { y: y0 + u * cosP, z: z0 - u * sinP, ty: cosP, tz: -sinP, ny: -sinP, nz: -cosP, pitchDeg: FLOOR_PITCH_DEG };
+        }
+        var yB = y0 + U_BEND * cosP, zB = z0 - U_BEND * sinP;
+        var arc = U_BEND - u;
+        var maxPhi = (FLOOR_PITCH_DEG + 12) * Math.PI / 180;
+        var phi = Math.min(maxPhi, arc / CURVE_R);
+        var extra = Math.max(0, arc - maxPhi * CURVE_R);
+        var cy = yB - CURVE_R * sinP, cz = zB - CURVE_R * cosP;
+        var alpha = FLOOR_PITCH - phi;
+        return {
+          y: cy + CURVE_R * Math.sin(alpha) - extra * Math.cos(alpha),
+          z: cz + CURVE_R * Math.cos(alpha) + extra * Math.sin(alpha),
+          ty: Math.cos(alpha), tz: -Math.sin(alpha),
+          ny: -Math.sin(alpha), nz: -Math.cos(alpha),
+          pitchDeg: alpha * 180 / Math.PI
+        };
+      }
+
+      function project3D(wx, wy, wz) {
+        var dz = wz + FOCAL;
+        if (dz < 80) return null;
+        var s = FOCAL / dz;
+        return { x: W * 0.5 + wx * s, y: H * 0.42 + wy * s, s: s, z: wz };
+      }
+
+      function projectOnFrame(frame, bx, lx, lyAlong, lzUp) {
+        return project3D(
+          bx + lx,
+          frame.y + lyAlong * frame.ty + lzUp * frame.ny,
+          frame.z + lyAlong * frame.tz + lzUp * frame.nz
+        );
+      }
+
+      function lerpZoneRGB(worldS) {
+        var clamped = Math.max(0, Math.min(MAX_WORLD_S, worldS));
+        var i0 = 0;
+        for (var i = 0; i < STATIONS.length - 1; i++) {
+          if (clamped >= STATIONS[i].s) i0 = i;
+        }
+        var i1 = Math.min(STATIONS.length - 1, i0 + 1);
+        var span = Math.max(1, STATIONS[i1].s - STATIONS[i0].s);
+        var t = Math.max(0, Math.min(1, (clamped - STATIONS[i0].s) / span));
+        t = t * t * (3 - 2 * t);
+        var c0 = STATIONS[i0].rgb, c1 = STATIONS[i1].rgb;
+        return [c0[0] + (c1[0] - c0[0]) * t, c0[1] + (c1[1] - c0[1]) * t, c0[2] + (c1[2] - c0[2]) * t];
+      }
+
+      function drawSegs(frame, bx, segs, stroke, lw) {
+        if (!segs.length) return;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw || 0.85;
+        ctx.beginPath();
+        for (var i = 0; i < segs.length; i++) {
+          var a = projectOnFrame(frame, bx, segs[i][0], segs[i][1], segs[i][2]);
+          var b = projectOnFrame(frame, bx, segs[i][3], segs[i][4], segs[i][5]);
+          if (a && b) { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
+        }
+        ctx.stroke();
+      }
+
+      function addBox(out, cx, cy, cz, w, d, h) {
+        var x0 = cx - w * 0.5, x1 = cx + w * 0.5, y0 = cy - d * 0.5, y1 = cy + d * 0.5, z0 = cz, z1 = cz + h;
+        out.push(
+          [x0,y0,z0, x1,y0,z0], [x1,y0,z0, x1,y1,z0], [x1,y1,z0, x0,y1,z0], [x0,y1,z0, x0,y0,z0],
+          [x0,y0,z1, x1,y0,z1], [x1,y0,z1, x1,y1,z1], [x1,y1,z1, x0,y1,z1], [x0,y1,z1, x0,y0,z1],
+          [x0,y0,z0, x0,y0,z1], [x1,y0,z0, x1,y0,z1], [x1,y1,z0, x1,y1,z1], [x0,y1,z0, x0,y1,z1]
+        );
+      }
+
+      function addCircle(out, cx, cy, cz, r, plane, n) {
+        n = n || 14;
+        for (var i = 0; i < n; i++) {
+          var a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2;
+          var c0 = Math.cos(a0) * r, s0 = Math.sin(a0) * r, c1 = Math.cos(a1) * r, s1 = Math.sin(a1) * r;
+          if (plane === 'XY') out.push([cx + c0, cy + s0, cz, cx + c1, cy + s1, cz]);
+          else if (plane === 'YZ') out.push([cx, cy + c0, cz + s0, cx, cy + c1, cz + s1]);
+          else out.push([cx + c0, cy, cz + s0, cx + c1, cy, cz + s1]);
+        }
+      }
+
+      function addStudent(w, b, cx, cy, cz, sway) {
+        // Stylized 3D wireframe student: legs, torso, backpack, head
+        w.push([cx - 2.5, cy, cz, cx - 1.5, cy, cz + 10], [cx + 2.5, cy, cz, cx + 1.5, cy, cz + 10]); // legs
+        addBox(w, cx, cy, cz + 10, 7, 4.5, 11); // torso
+        addBox(b, cx, cy - 3.5, cz + 12, 5.5, 3, 8); // backpack
+        addCircle(w, cx + sway, cy, cz + 25, 3.4, 'XZ', 10); // head
+      }
+
+      function drawTag(frame, bx, lx, ly, lz, text, col) {
+        var p = projectOnFrame(frame, bx, lx, ly, lz);
+        if (!p) return;
+        ctx.font = '500 9px "JetBrains Mono", monospace';
+        ctx.fillStyle = col;
+        ctx.textAlign = 'center';
+        ctx.fillText(text, p.x, p.y);
+      }
+
+      // 20 Animated 3D Flanking CAD Models
+      function drawModel(id, frame, bx, wCol, bCol, cCol, t) {
+        var w = [], b = [], c = [];
+        switch (id) {
+          case 1: // 1. City Skyline with moving elevator car + sweeping radar ring
+            addBox(w, 0, 0, 0, 128, 92, 14);
+            addBox(w, -32, -8, 14, 38, 34, 108);
+            addBox(w, 28, 6, 14, 40, 38, 74);
+            addBox(b, 28, 6, 88, 24, 24, 24);
+            var elevZ = 20 + ((Math.sin(t * 1.4) + 1) * 0.5) * 86;
+            addBox(c, -32, -8, elevZ, 12, 12, 10); // glowing elevator
+            var radR = 14 + (t * 28 % 44);
+            addCircle(c, -32, -8, 134, radR, 'XY', 16); // sweeping radar
+            w.push([-32, -8, 122, -32, -8, 146]);
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol, 0.95); drawSegs(frame, bx, c, cCol, 0.95);
+            drawTag(frame, bx, 0, 56, 4, '28.0 m · CITY', bCol);
+            break;
+
+          case 2: // 2. SPECIALLY REFINED: HK Double-Decker Bus Arriving at Stop + 5 Queuing Students
+            addBox(w, 0, 0, 0, 144, 96, 3); // road & curb
+            w.push([-72, -10, 3, 72, -10, 3]); // curb line
+            // Bus Stop Shelter + Stop Sign Pole
+            addBox(w, -18, -32, 3, 56, 18, 36);
+            addBox(b, -18, -32, 39, 62, 22, 3); // canopy roof
+            w.push([22, -24, 3, 22, -24, 44]); // stop sign pole
+            addBox(b, 22, -24, 34, 12, 2, 12); // bus stop sign
+            // Cycle: 0..2.2s arrive & decelerate, 2.2..5.0s doors open & board, 5.0..7.2s accelerate away
+            var cyc = t % 7.2;
+            var busX = 0, doorOpen = 0, boardProg = 0;
+            if (cyc < 2.2) {
+              var pArr = cyc / 2.2;
+              busX = -86 * Math.pow(1 - pArr, 2.2);
+            } else if (cyc < 5.0) {
+              busX = 0;
+              var pHold = (cyc - 2.2) / 2.8;
+              doorOpen = pHold < 0.15 ? pHold / 0.15 : pHold > 0.85 ? (1 - pHold) / 0.15 : 1;
+              boardProg = Math.min(1, pHold * 1.2);
+            } else {
+              var pDep = (cyc - 5.0) / 2.2;
+              busX = 88 * Math.pow(pDep, 2.2);
+            }
+            // 5 Stylized 3D Wireframe Queuing Students at Curb
+            for (var qi = 0; qi < 5; qi++) {
+              var stepFwd = (qi === 0 && boardProg > 0.25 && boardProg < 0.85) ? (boardProg - 0.25) * 18 : 0;
+              var qx = 12 - qi * 13 + (boardProg > 0.4 ? Math.min(8, (boardProg - 0.4) * 10) : 0);
+              var qy = -18 + stepFwd;
+              var sway = Math.sin(t * 3 + qi * 1.1) * 1.2;
+              if (!(qi === 0 && boardProg >= 0.85)) {
+                addStudent(w, b, qx, qy, 3, sway);
+              }
+            }
+            // Double-Decker Bus
+            if (Math.abs(busX) < 82) {
+              addBox(b, busX, 16, 10, 66, 24, 38);
+              b.push([busX - 33, 28, 29, busX + 33, 28, 29], [busX - 33, 4, 29, busX + 33, 4, 29]); // upper deck divider
+              // Sliding front doors + blinking boarding pips
+              var dShift = doorOpen * 7;
+              addBox(c, busX + 18 - dShift, 4, 11, 7, 2, 16);
+              if (doorOpen > 0.3 && Math.floor(t * 6) % 2 === 0) {
+                addCircle(c, busX + 28, 4, 26, 3.5, 'XZ', 8); // blinking boarding indicator
+              }
+              addCircle(w, busX - 18, 28, 8, 7, 'XZ', 10); addCircle(w, busX + 18, 28, 8, 7, 'XZ', 10);
+              addCircle(w, busX - 18, 4, 8, 7, 'XZ', 10);  addCircle(w, busX + 18, 4, 8, 7, 'XZ', 10);
+            }
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol, 0.95); drawSegs(frame, bx, c, cCol, 1.0);
+            drawTag(frame, bx, 0, 56, 4, 'HKU BUS STOP · QUEUE', cCol);
+            break;
+
+          case 3: // 3. Multilingual Translator Hub (4 orbiting language nodes + pulsing signal arcs)
+            addBox(w, 0, 0, 0, 46, 34, 52);
+            addBox(b, 0, 0, 52, 26, 18, 8);
+            var langs = ['EN', '中文', '粵語', 'हिन्दी'];
+            for (var li = 0; li < 4; li++) {
+              var la = t * 0.9 + li * (Math.PI * 0.5);
+              var lx = Math.cos(la) * 44, ly = Math.sin(la) * 30, lz = 68 + Math.sin(t * 2 + li) * 6;
+              addCircle(c, lx, ly, lz, 7, 'XY', 10);
+              c.push([0, 0, 58, lx, ly, lz]);
+              drawTag(frame, bx, lx, ly, lz + 10, langs[li], li % 2 === 0 ? cCol : bCol);
+            }
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
+            drawTag(frame, bx, 0, 48, 4, '4-LANG · TRANSLATOR', wCol);
+            break;
+
+          case 4: // 4. Desktop Computer (scrolling code lines + rising wireframe data cubes)
+            addBox(w, 0, 0, 0, 120, 70, 4);
+            addBox(w, -8, -14, 18, 66, 5, 42);
+            addBox(w, -8, -14, 4, 14, 12, 14);
+            addBox(b, -8, 16, 4, 50, 16, 3);
+            addBox(w, 42, -4, 4, 20, 36, 44);
+            for (var cl = 0; cl < 4; cl++) {
+              var len = 14 + Math.abs(Math.sin(t * 2.6 + cl * 1.2)) * 32;
+              c.push([-32, -10, 50 - cl * 8, -32 + len, -10, 50 - cl * 8]);
+            }
+            var cubeZ = 56 + (t * 18 % 34);
+            addBox(c, 42, -4, cubeZ, 9, 9, 9);
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
+            drawTag(frame, bx, 0, 48, 4, '0.6 m · COMPUTE', cCol);
+            break;
+
+          case 5: // 5. Human Relationships & Empathy Bridge (oscillating sine/heart-wave + breathing aura)
+            var aura = 14 + Math.sin(t * 2.2) * 3;
+            addCircle(c, -40, 0, 48, 12, 'XZ', 14); addCircle(c, -40, 0, 48, aura, 'XY', 12);
+            c.push([-31, 0, 56, -21, 0, 66], [-27, 0, 66, -21, 0, 66], [-21, 0, 60, -21, 0, 66]);
+            w.push([-40, 0, 36, -40, 0, 8], [-50, 0, 24, -30, 0, 24]);
+            addCircle(b, 40, 0, 48, 12, 'XZ', 14); addCircle(b, 40, 0, 48, aura, 'XY', 12);
+            b.push([40, 0, 36, 40, 0, 14], [32, 0, 24, 48, 0, 24]);
+            for (var hw = 0; hw < 14; hw++) {
+              var x0 = -26 + hw * 3.7, x1 = x0 + 3.7;
+              c.push([x0, 0, 46 + Math.sin(t * 3.6 + hw * 0.7) * 9, x1, 0, 46 + Math.sin(t * 3.6 + (hw + 1) * 0.7) * 9]);
+            }
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol, 0.95); drawSegs(frame, bx, c, cCol, 0.95);
+            drawTag(frame, bx, 0, 40, 4, 'EQ · RELATIONS', bCol);
+            break;
+
+          case 6: // 6. Wheelchair & 1:12 Accessibility Ramp (rolling up/down with spinning spoked wheels)
+            c.push([-52, -30, 0, 52, -30, 24], [-52, 26, 0, 52, 26, 24], [-52, -30, 0, -52, 26, 0], [52, -30, 24, 52, 26, 24]);
+            var wp = (Math.sin(t * 1.1) + 1) * 0.5;
+            var wx = -26 + wp * 52, wz = 4 + wp * 14;
+            [-12, 12].forEach(function (sy) {
+              addCircle(w, wx - 8, sy, wz + 16, 15, 'XZ', 14);
+              var spA = t * 3.2;
+              b.push([wx - 8 - Math.cos(spA) * 14, sy, wz + 16 - Math.sin(spA) * 14, wx - 8 + Math.cos(spA) * 14, sy, wz + 16 + Math.sin(spA) * 14]);
+              b.push([wx - 12, sy, wz + 22, wx + 12, sy, wz + 22], [wx - 12, sy, wz + 22, wx - 16, sy, wz + 46]);
+            });
+            addBox(b, wx, 0, wz + 22, 22, 22, 3);
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
+            drawTag(frame, bx, 0, 48, 4, '0.9 m · 1:12 RAMP', cCol);
+            break;
+
+          case 7: // 7. Basketball Half-Court & 3D Hoop (parabolic shot + net ripple)
+            w.push([-56,-46,0, 56,-46,0], [56,-46,0, 56,46,0], [56,46,0, -56,46,0], [-56,46,0, -56,-46,0]);
+            b.push([-18,-46,0, 18,-46,0], [18,-46,0, 18,-6,0], [18,-6,0, -18,-6,0], [-18,-6,0, -18,-46,0]);
+            w.push([0, -52, 0, 0, -52, 76], [0, -52, 76, 0, -36, 70]);
+            addBox(w, 0, -36, 60, 32, 3, 22);
+            addCircle(c, 0, -28, 62, 7, 'XY', 12);
+            // Parabolic basketball arc into rim
+            var bt = (t * 0.75) % 1;
+            var by = 24 - bt * 52, bz = 14 + Math.sin(bt * Math.PI) * 76;
+            if (bt > 0.85) bz = 62 - (bt - 0.85) * 180;
+            addCircle(b, 0, by, Math.max(8, bz), 6, 'XZ', 10);
+            var netSway = bt > 0.82 ? Math.sin(t * 24) * 3 : 0;
+            c.push([-6, -28, 62, -3 + netSway, -28, 48], [6, -28, 62, 3 + netSway, -28, 48]);
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol, 1.0); drawSegs(frame, bx, c, cCol);
+            drawTag(frame, bx, 0, 58, 4, '3.05 m · COURT', bCol);
+            break;
+
+          case 8: // 8. Interior Furniture Layout (rotating desk chair + sweeping daylight sun-rays)
+            w.push([-56,-42,0, 56,-42,0], [56,-42,0, 56,42,0], [56,42,0, -56,42,0], [-56,42,0, -56,-42,0], [-56,-42,0, -56,-42,50], [56,-42,0, 56,-42,50], [-56,-42,50, 56,-42,50]);
+            addBox(b, -22, -18, 0, 44, 18, 12);
+            addCircle(c, -4, 6, 10, 11, 'XY', 14);
+            var ca = t * 1.6;
+            b.push([32, 16, 0, 32, 16, 14], [32 - Math.cos(ca) * 9, 16 - Math.sin(ca) * 9, 14, 32 + Math.cos(ca) * 9, 16 + Math.sin(ca) * 9, 14]);
+            var sunX = -32 + ((Math.sin(t * 0.8) + 1) * 0.5) * 64;
+            c.push([sunX, -42, 46, sunX - 18, 22, 0], [sunX + 14, -42, 46, sunX - 4, 22, 0]);
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
+            drawTag(frame, bx, 0, 54, 4, '4.8 m · INTERIOR', wCol);
+            break;
+
+          case 9: // 9. Delivery Scooter & Takeaway Box (cruising + spinning wheels + route pings)
+            var sx = Math.sin(t * 1.4) * 26;
+            addBox(b, sx - 20, 0, 22, 24, 22, 22);
+            addBox(w, sx + 4, 0, 14, 44, 16, 10);
+            w.push([sx + 24, 0, 24, sx + 18, 0, 46], [sx + 18, -11, 46, sx + 18, 11, 46]);
+            addCircle(w, sx - 18, 0, 10, 10, 'XZ', 12); addCircle(w, sx + 24, 0, 10, 10, 'XZ', 12);
+            var pingR = 6 + (t * 20 % 18);
+            addCircle(c, 42, 26, 6, pingR, 'XY', 12);
+            c.push([-48, 26, 4, 0, 26, 22], [0, 26, 22, 42, 26, 6]);
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
+            drawTag(frame, bx, 0, 46, 4, '1.8 m · DELIVERY', bCol);
+            break;
+
+          case 10: // 10. ECG Healthcare Monitor (live scrolling PQRST heartbeat)
+            addBox(w, 0, 0, 12, 92, 10, 56);
+            addBox(w, 0, 0, 0, 30, 20, 12);
+            b.push([28, 8, 52, 40, 8, 52], [34, 8, 46, 34, 8, 58]);
+            for (var e = 0; e < 18; e++) {
+              var ex0 = -38 + e * 3.8, ex1 = ex0 + 3.8;
+              var ph0 = (e + t * 9) % 18, ph1 = (e + 1 + t * 9) % 18;
+              var ez0 = 36 + (ph0 > 7 && ph0 < 9 ? 18 : ph0 > 9 && ph0 < 10.5 ? -10 : 0);
+              var ez1 = 36 + (ph1 > 7 && ph1 < 9 ? 18 : ph1 > 9 && ph1 < 10.5 ? -10 : 0);
+              c.push([ex0, 6, ez0, ex1, 6, ez1]);
+            }
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol, 1.0);
+            drawTag(frame, bx, 0, 38, 4, '72 BPM · HEALTH', cCol);
+            break;
+
+          case 11: // 11. Sham Shui Po Market Canopy (swaying lanterns + walking shoppers)
+            addBox(b, 0, 0, 52, 108, 66, 4);
+            [[-48,-28],[48,-28],[-48,28],[48,28]].forEach(function (p) { w.push([p[0],p[1],0, p[0],p[1],52]); });
+            addBox(w, -26, -10, 0, 32, 34, 20); addBox(w, 26, -10, 0, 32, 34, 20);
+            var lan = Math.sin(t * 2.5) * 4;
+            c.push([-20, 14, 52, -20 + lan, 14, 38], [20, 14, 52, 20 - lan, 14, 38]);
+            var walkX = -38 + ((t * 16) % 76);
+            addStudent(w, b, walkX, 20, 0, Math.sin(t * 5));
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
+            drawTag(frame, bx, 0, 48, 4, '3.2 m · MARKET', cCol);
+            break;
+
+          case 12: // 12. Neural Torus (dual-axis rotation + signal pulses)
+            var R = 34, r = 12, uN = 10, vN = 8;
+            for (var ui = 0; ui < uN; ui++) {
+              var ua0 = (ui / uN) * Math.PI * 2 + t * 0.5, ua1 = ((ui + 1) / uN) * Math.PI * 2 + t * 0.5;
+              for (var vi = 0; vi < vN; vi++) {
+                var va = (vi / vN) * Math.PI * 2 + t * 0.7;
+                w.push([(R + r * Math.cos(va)) * Math.cos(ua0), (R + r * Math.cos(va)) * Math.sin(ua0), 42 + r * Math.sin(va),
+                        (R + r * Math.cos(va)) * Math.cos(ua1), (R + r * Math.cos(va)) * Math.sin(ua1), 42 + r * Math.sin(va)]);
+              }
+            }
+            var pa = t * 2.6;
+            addCircle(c, (R + r) * Math.cos(pa), (R + r) * Math.sin(pa), 42, 5, 'XY', 8);
+            drawSegs(frame, bx, w, wCol, 0.75); drawSegs(frame, bx, c, cCol, 1.0);
+            drawTag(frame, bx, 0, 48, 4, '128 dims · NEURAL', cCol);
+            break;
+
+          case 13: // 13. LIDAR Drone (hover bob + fast spinning rotors + sweeping ground laser grid)
+            var bob = Math.sin(t * 3.2) * 5;
+            addBox(b, 0, 0, 46 + bob, 26, 20, 8);
+            [[-30,-24],[30,-24],[-30,24],[30,24]].forEach(function (p) {
+              w.push([0, 0, 50 + bob, p[0], p[1], 52 + bob]);
+              addCircle(c, p[0], p[1], 54 + bob, 14, 'XY', 10);
+              var ba = t * 12;
+              w.push([p[0] - Math.cos(ba) * 12, p[1] - Math.sin(ba) * 12, 54 + bob, p[0] + Math.cos(ba) * 12, p[1] + Math.sin(ba) * 12, 54 + bob]);
+            });
+            var swp = Math.sin(t * 2) * 14;
+            c.push([0,0,46 + bob, -34 + swp,-24,0], [0,0,46 + bob, 34 + swp,-24,0], [0,0,46 + bob, 34 + swp,24,0], [0,0,46 + bob, -34 + swp,24,0]);
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
+            drawTag(frame, bx, 0, 46, 4, '1.2 m · LIDAR UAV', cCol);
+            break;
+
+          case 14: // 14. Wind Turbine & Eco-Dome (rotating 3-blade turbine + expanding energy rings)
+            w.push([-32, 0, 0, -32, 0, 86]);
+            for (var bl = 0; bl < 3; bl++) {
+              var a = t * 2.6 + bl * (Math.PI * 2 / 3);
+              c.push([-32, 4, 86, -32 + Math.cos(a) * 34, 4, 86 + Math.sin(a) * 34]);
+            }
+            addCircle(w, 26, 0, 0, 28, 'XY', 12);
+            addCircle(b, 26, 0, 14, 22, 'XY', 12);
+            addCircle(c, 26, 0, 4, 18 + (t * 18 % 28), 'XY', 14);
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol, 0.95);
+            drawTag(frame, bx, 0, 48, 4, '18.0 m · SDG 07', cCol);
+            break;
+
+          case 15: // 15. Autonomous Shuttle (gliding pod + oscillating front LIDAR fan)
+            w.push([-60,-20,0, 60,-20,0], [-60,20,0, 60,20,0]);
+            var sp = Math.cos(t * 1.1) * 22;
+            addBox(b, sp, 0, 8, 36, 20, 22);
+            for (var fl = -2; fl <= 2; fl++) {
+              var fa = fl * 0.25 + Math.sin(t * 3) * 0.15;
+              c.push([sp + 18, 0, 18, sp + 18 + Math.cos(fa) * 30, Math.sin(fa) * 30, 8]);
+            }
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
+            drawTag(frame, bx, 0, 46, 4, '4.5 m · SHUTTLE', bCol);
+            break;
+
+          case 16: // 16. Music Synthesizer (bouncing EQ bars + alternating pressed keys)
+            addBox(w, 0, 12, 0, 110, 40, 10);
+            for (var k = -44; k <= 44; k += 11) w.push([k, -8, 10, k, 32, 10]);
+            for (var fb = 0; fb < 8; fb++) {
+              var fh = 14 + Math.abs(Math.sin(t * 3.8 + fb * 0.8)) * 44;
+              addBox(c, -42 + fb * 12, -24, 0, 7, 7, fh);
+            }
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, c, cCol);
+            drawTag(frame, bx, 0, 48, 4, '440 Hz · SYNTH', cCol);
+            break;
+
+          case 17: // 17. Cinema Camera Rig (panning lens + counter-rotating twin film reels)
+            addBox(w, 0, 0, 18, 52, 26, 28);
+            addCircle(b, -12, 0, 56, 14, 'XZ', 14); addCircle(b, 14, 0, 56, 14, 'XZ', 14);
+            var r1 = t * 2.5, r2 = -t * 2.5;
+            c.push([-12 - Math.cos(r1) * 12, 0, 56 - Math.sin(r1) * 12, -12 + Math.cos(r1) * 12, 0, 56 + Math.sin(r1) * 12]);
+            c.push([14 - Math.cos(r2) * 12, 0, 56 - Math.sin(r2) * 12, 14 + Math.cos(r2) * 12, 0, 56 + Math.sin(r2) * 12]);
+            var pan = Math.sin(t * 1.4) * 6;
+            addBox(c, 46, pan, 18, 4, 30, 28);
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol);
+            drawTag(frame, bx, 0, 46, 4, '24 fps · MEDIA', bCol);
+            break;
+
+          case 18: // 18. Spiral Staircase (luminous beacon climbing helical steps)
+            w.push([0, 0, 0, 0, 0, 84]);
+            for (var stp = 0; stp < 14; stp++) {
+              var sa = stp * 0.52, sz = stp * 5.8;
+              b.push([0, 0, sz, Math.cos(sa) * 28, Math.sin(sa) * 28, sz]);
+            }
+            var bt2 = (t * 0.5) % 1;
+            var ba2 = bt2 * 14 * 0.52, bz2 = bt2 * 81;
+            addCircle(c, Math.cos(ba2) * 24, Math.sin(ba2) * 24, bz2 + 6, 6, 'XY', 10);
+            drawSegs(frame, bx, w, wCol); drawSegs(frame, bx, b, bCol); drawSegs(frame, bx, c, cCol, 1.0);
+            drawTag(frame, bx, 0, 48, 4, '6.4 m · HELIX', wCol);
+            break;
+
+          case 19: // 19. 4D Tesseract (smooth 4D hypercube XW/YW rotation projection)
+            var rot = t * 0.85, cr = Math.cos(rot), sr = Math.sin(rot);
+            function addRotCube(arr, sz, zc) {
+              var h = sz * 0.5;
+              var pts = [[-h,-h,-h],[h,-h,-h],[h,h,-h],[-h,h,-h],[-h,-h,h],[h,-h,h],[h,h,h],[-h,h,h]].map(function (p) {
+                return [p[0] * cr - p[1] * sr, p[0] * sr + p[1] * cr, zc + p[2]];
+              });
+              [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(function (e) {
+                arr.push([pts[e[0]][0],pts[e[0]][1],pts[e[0]][2], pts[e[1]][0],pts[e[1]][1],pts[e[1]][2]]);
+              });
+            }
+            addRotCube(c, 42, 52);
+            addRotCube(b, 20 + Math.sin(t * 1.6) * 5, 52);
+            drawSegs(frame, bx, c, cCol); drawSegs(frame, bx, b, bCol);
+            drawTag(frame, bx, 0, 44, 4, '4D · TESSERACT', bCol);
+            break;
+
+          case 20: // 20. Global Climate Sphere (rotating Earth + orbiting satellite & trail)
+            var sr2 = 32, zc2 = 46;
+            addCircle(w, 0, 0, zc2, sr2, 'XY', 16);
+            addCircle(w, 0, 0, zc2 + 15, sr2 * 0.86, 'XY', 14);
+            addCircle(w, 0, 0, zc2 - 15, sr2 * 0.86, 'XY', 14);
+            addCircle(c, 0, 0, zc2, sr2, 'XZ', 16);
+            addCircle(c, 0, 0, zc2, sr2, 'YZ', 16);
+            var ox = Math.cos(t * 1.6) * 50, oy = Math.sin(t * 1.6) * 50;
+            addBox(b, ox, oy, zc2 + 10, 9, 9, 5);
+            addCircle(c, 0, 0, zc2 + 10, 50, 'XY', 20);
+            drawSegs(frame, bx, w, wCol, 0.8); drawSegs(frame, bx, c, cCol, 0.8); drawSegs(frame, bx, b, bCol, 1.0);
+            drawTag(frame, bx, 0, 48, 4, 'SDG 11 · GLOBAL', cCol);
+            break;
+        }
+      }
+
+      var FLANK_PARADE = [];
+      for (var mi = 0; mi < 20; mi++) {
+        FLANK_PARADE.push({ id: mi + 1, side: mi % 2 === 0 ? -1 : 1, s: -100 + mi * 172 });
+      }
+
+      function renderStage(nowSec) {
+        ctx.fillStyle = '#050E0C';
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle CAD Grid in outer void
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.028)';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        for (var gx = 0; gx < W; gx += 54) { ctx.moveTo(gx, 0); ctx.lineTo(gx, H); }
+        for (var gy = 0; gy < H; gy += 54) { ctx.moveTo(0, gy); ctx.lineTo(W, gy); }
+        ctx.stroke();
+
+        // 140 High-Resolution Quads along sampleRibbon(u)
+        var uStart = -1120, uEnd = 520, quadCount = 140;
+        var du = (uEnd - uStart) / quadCount;
+
+        for (var i = 0; i < quadCount; i++) {
+          var u0 = uStart + i * du, u1 = u0 + du;
+          var f0 = sampleRibbon(u0), f1 = sampleRibbon(u1);
+          var p00 = project3D(-RIBBON_HALF_W, f0.y, f0.z);
+          var p10 = project3D(RIBBON_HALF_W,  f0.y, f0.z);
+          var p11 = project3D(RIBBON_HALF_W,  f1.y, f1.z);
+          var p01 = project3D(-RIBBON_HALF_W, f1.y, f1.z);
+          if (!p00 || !p10 || !p11 || !p01) continue;
+
+          var rgb = lerpZoneRGB(scrollS + u0);
+          var sheen = Math.exp(-Math.pow((u0 - (U_BEND - 200)) / 230, 2)) * 0.24;
+          var vig = u0 < -640 ? Math.max(0.45, 1 - (-640 - u0) / 880) : 1.0;
+          var light = (0.88 + sheen) * vig;
+
+          ctx.fillStyle = 'rgb(' +
+            Math.min(255, Math.round(rgb[0] * light + sheen * 24)) + ',' +
+            Math.min(255, Math.round(rgb[1] * light + sheen * 34)) + ',' +
+            Math.min(255, Math.round(rgb[2] * light + sheen * 30)) + ')';
+
+          ctx.beginPath();
+          ctx.moveTo(p00.x, p00.y); ctx.lineTo(p10.x, p10.y);
+          ctx.lineTo(p11.x, p11.y); ctx.lineTo(p01.x, p01.y);
+          ctx.closePath();
+          ctx.fill();
+
+          if (i % 10 === 0) {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+            ctx.lineWidth = 0.7;
+            ctx.beginPath(); ctx.moveTo(p00.x, p00.y); ctx.lineTo(p10.x, p10.y); ctx.stroke();
           }
         }
 
-        function renderGallery() {
-          if (!galleryGrid) return;
-          galleryGrid.innerHTML = '';
+        // Crisp 1px Ribbon Edges
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 1;
+        [-RIBBON_HALF_W, RIBBON_HALF_W].forEach(function (edgeX) {
+          ctx.beginPath();
+          var started = false;
+          for (var j = 0; j <= quadCount; j++) {
+            var u = uStart + j * du, f = sampleRibbon(u), p = project3D(edgeX, f.y, f.z);
+            if (!p) continue;
+            if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+        });
 
-          if (galleryState.activeTab === 'projects') {
-            galleryCount.textContent = 'A.2 Exhibition Archive';
-            loadMoreWrap.classList.add('hidden');
-            galleryGrid.className = 'grid grid-cols-1';
-            galleryGrid.innerHTML = '<div class="bg-[#F8F8F6] border border-[#E2E6E4] rounded-2xl p-10 sm:p-16 text-center"><p class="font-mono-tech text-[11px] tracking-[0.18em] uppercase text-[#B69356] mb-3">A.2 COURSE PROJECT</p><h3 class="font-serif-editorial text-2xl sm:text-3xl text-[#101816] mb-3">Exhibition Archive: Coming Soon</h3><p class="text-sm text-[#4A5954] font-light max-w-md mx-auto mb-6">Final interdisciplinary team investigations, A4 reports, and 4-minute project films will be curated here upon completion of the semester.</p><a href="course_project.html" class="editorial-link">View Course Project Brief →</a></div>';
+        // Dual-Edge Ruler Ticks
+        ctx.font = '500 9px "JetBrains Mono", monospace';
+        for (var coord = 0; coord <= 3250; coord += 250) {
+          var uTick = coord - scrollS;
+          if (uTick < -1020 || uTick > 460) continue;
+          var ft = sampleRibbon(uTick);
+          var pL = project3D(-RIBBON_HALF_W, ft.y, ft.z);
+          var pR = project3D(RIBBON_HALF_W, ft.y, ft.z);
+          if (!pL || !pR || pL.y < 54 || pL.y > H + 15) continue;
+
+          var isMaj = coord % 500 === 0;
+          ctx.strokeStyle = isMaj ? 'rgba(182, 147, 86, 0.75)' : 'rgba(255, 255, 255, 0.22)';
+          ctx.beginPath();
+          ctx.moveTo(pL.x - 9, pL.y); ctx.lineTo(pL.x, pL.y);
+          ctx.moveTo(pR.x, pR.y); ctx.lineTo(pR.x + 9, pR.y);
+          ctx.stroke();
+
+          if (isMaj) {
+            ctx.fillStyle = 'rgba(182, 147, 86, 0.85)';
+            var lbl = String(coord).padStart(4, '0');
+            ctx.textAlign = 'right'; ctx.fillText(lbl, pL.x - 12, pL.y + 3);
+            ctx.textAlign = 'left';  ctx.fillText(lbl, pR.x + 12, pR.y + 3);
+          }
+        }
+
+        // 20 Continuous Flanking Animated CAD Wireframe Models
+        if (W >= 920) {
+          var flankX = RIBBON_HALF_W + 132;
+          for (var m = 0; m < FLANK_PARADE.length; m++) {
+            var item = FLANK_PARADE[m];
+            var uM = item.s - scrollS;
+            if (uM < -860 || uM > 470) continue;
+            var fm = sampleRibbon(uM);
+            var fade = Math.max(0, Math.min(0.92, 1 - Math.abs(uM + 120) / 760));
+            var wCol = 'rgba(240, 248, 245, ' + (fade * 0.78).toFixed(3) + ')';
+            var bCol = 'rgba(182, 147, 86, ' + (fade * 0.92).toFixed(3) + ')';
+            var cCol = 'rgba(0, 229, 195, ' + (fade * 0.86).toFixed(3) + ')';
+            drawModel(item.id, fm, item.side * flankX, wCol, bCol, cCol, nowSec);
+          }
+        }
+      }
+
+      function update3DDomAndChrome() {
+        var activeIdx = 0, bestDist = Infinity;
+        for (var i = 0; i < STATIONS.length; i++) {
+          var d = Math.abs(scrollS - STATIONS[i].s);
+          if (d < bestDist) { bestDist = d; activeIdx = i; }
+        }
+        coordPill.textContent = 'POS ' + String(Math.round(scrollS)).padStart(4, '0') + ' · ' + STATIONS[activeIdx].name;
+        railItems.forEach(function (btn, idx) { btn.classList.toggle('is-active', idx === activeIdx); });
+
+        bands.forEach(function (band) {
+          var u = parseFloat(band.dataset.s) - scrollS;
+          if (u < -820 || u > 520) {
+            band.style.opacity = '0'; band.style.visibility = 'hidden'; band.style.pointerEvents = 'none';
             return;
           }
-
-          galleryGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6';
-          var isPosters = galleryState.activeTab === 'posters';
-          var list = isPosters ? galleryState.posters : galleryState.videos;
-          var shown = list.slice(0, galleryState.visibleCount);
-
-          galleryCount.textContent = 'Showing ' + shown.length + ' of ' + list.length + ' ' + (isPosters ? 'Posters' : 'Videos');
-          loadMoreWrap.classList.toggle('hidden', shown.length >= list.length);
-
-          shown.forEach(function (item, index) {
-            var card = document.createElement('button');
-            card.type = 'button';
-            card.className = 'gallery-card group text-left bg-[#F8F8F6] border border-[#E2E6E4] rounded-xl overflow-hidden hover:border-[#008B72] transition-colors cursor-pointer focus:outline-none';
-
-            if (isPosters) {
-              card.innerHTML = '<div class="aspect-[4/5] w-full overflow-hidden bg-[#F3F4F2] relative"><img src="' + item.src + '" alt="' + escapeHTML(item.title) + '" loading="lazy" decoding="async" class="gallery-card-media w-full h-full object-cover" /></div><div class="px-4 py-3 bg-white border-t border-[#E2E6E4] flex items-center justify-between gap-2"><span class="font-mono-tech text-[11px] text-[#4A5954] truncate">A.1 · #' + String(index + 1).padStart(2, '0') + '</span><span class="font-mono-tech text-[11px] text-[#008B72] opacity-80 group-hover:opacity-100">View ↗</span></div>';
-              var imgEl = card.querySelector('img');
-              imgEl.onerror = function () {
-                if (imgEl.dataset.retried !== '1' && item.fallbackSrc && imgEl.src !== item.fallbackSrc) {
-                  imgEl.dataset.retried = '1';
-                  imgEl.src = item.fallbackSrc;
-                } else {
-                  imgEl.parentElement.innerHTML = '<div class="w-full h-full bg-[#061F1A] text-white/80 flex flex-col items-center justify-center p-6 text-center"><span class="font-mono-tech text-[10px] tracking-[0.16em] text-[#B69356] mb-2">A.1 POSTER</span><span class="font-serif-editorial text-lg">#' + String(index + 1).padStart(2, '0') + '</span></div>';
-                }
-              };
-            } else {
-              card.innerHTML = '<div class="aspect-[16/9] w-full overflow-hidden bg-[#0B1613] relative"><img src="' + item.thumb + '" alt="' + escapeHTML(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="gallery-card-media w-full h-full object-contain bg-[#0B1613]" /><div class="absolute inset-0 bg-black/15 group-hover:bg-black/30 transition-colors flex items-center justify-center"><span class="w-11 h-11 rounded-full bg-[#061F1A]/75 backdrop-blur-md border border-[#B69356]/70 flex items-center justify-center text-white group-hover:scale-110 transition-transform"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><polygon points="5,3 13,8 5,13" /></svg></span></div></div><div class="px-4 py-3 bg-white border-t border-[#E2E6E4] flex items-center justify-between gap-2"><span class="font-mono-tech text-[11px] text-[#4A5954] truncate">A.0 · #' + String(index + 1).padStart(2, '0') + '</span><span class="font-mono-tech text-[11px] text-[#008B72] opacity-80 group-hover:opacity-100">Play ▸</span></div>';
-              var imgEl2 = card.querySelector('img');
-              imgEl2.onerror = function () {
-                var placeholder = document.createElement('div');
-                placeholder.className = 'w-full h-full bg-gradient-to-b from-[#061F1A] to-[#004B3E] flex flex-col items-center justify-center p-6 text-center';
-                placeholder.innerHTML = '<span class="font-mono-tech text-[10px] tracking-[0.16em] text-[#B69356] mb-1.5">A.0 VIDEO</span><span class="font-serif-editorial text-lg text-white/90">Specimen #' + String(index + 1).padStart(2, '0') + '</span>';
-                imgEl2.replaceWith(placeholder);
-              };
-            }
-
-            card.addEventListener('click', function () {
-              openLightbox(isPosters ? 'poster' : 'video', index);
-            });
-            galleryGrid.appendChild(card);
-          });
-        }
-
-        function syncGalleryFromSource() {
-          fetch('gallery.html')
-            .then(function (res) { return res.ok ? res.text() : ''; })
-            .then(function (html) {
-              if (!html) return;
-              var doc = new DOMParser().parseFromString(html, 'text/html');
-              var parsedPosters = Array.from(doc.querySelectorAll('.a1-posters a')).map(function (a, idx) {
-                var img = a.querySelector('img');
-                var href = a.getAttribute('href') || '#';
-                var match = href.match(/\/d\/([^/]+)/);
-                var id = match ? match[1] : '';
-                var relSrc = img ? img.getAttribute('src') : '';
-                return {
-                  id: id,
-                  title: (img && img.getAttribute('alt')) || ('A.1 Case Study Poster #' + (idx + 1)),
-                  src: relSrc || (id ? LIVE_POSTER_BASE + id + '.webp' : ''),
-                  fallbackSrc: id ? LIVE_POSTER_BASE + id + '.webp' : relSrc
-                };
-              }).filter(function (item) { return item.src; });
-
-              var parsedVideos = Array.from(doc.querySelectorAll('.a0-videos .video-card')).map(function (a, idx) {
-                var img = a.querySelector('img');
-                var href = a.getAttribute('href') || '#';
-                var match = href.match(/\/d\/([^/]+)/);
-                var id = match ? match[1] : '';
-                return {
-                  id: id,
-                  title: (img && img.getAttribute('alt')) || ('A.0 Applied Exercise Video #' + (idx + 1)),
-                  thumb: id ? ('https://drive.google.com/thumbnail?id=' + id + '&sz=w800') : (img ? img.getAttribute('src') : '')
-                };
-              }).filter(function (item) { return item.id; });
-
-              if (parsedPosters.length > 0) galleryState.posters = parsedPosters;
-              if (parsedVideos.length > 0) galleryState.videos = parsedVideos;
-              renderGallery();
-            })
-            .catch(function () {});
-        }
-
-        galleryTabs.forEach(function (tab) {
-          tab.addEventListener('click', function () {
-            galleryTabs.forEach(function (t) {
-              t.classList.remove('is-active');
-              t.setAttribute('aria-selected', 'false');
-            });
-            tab.classList.add('is-active');
-            tab.setAttribute('aria-selected', 'true');
-            galleryState.activeTab = tab.dataset.tab;
-            galleryState.visibleCount = PAGE_SIZE;
-            renderGallery();
-          });
+          var f = sampleRibbon(u), p = project3D(0, f.y, f.z);
+          if (!p) { band.style.opacity = '0'; return; }
+          var fade = 1;
+          if (u < -480) fade = Math.max(0, 1 - (-480 - u) / 320);
+          else if (u > 290) fade = Math.max(0, 1 - (u - 290) / 210);
+          band.style.visibility = 'visible';
+          band.style.opacity = fade.toFixed(3);
+          band.style.pointerEvents = Math.abs(u) < 420 ? 'auto' : 'none';
+          band.style.zIndex = String(30 - Math.round(Math.abs(u) / 120));
+          band.style.transform = 'translate3d(-50%, -50%, 0) translate3d(0px, ' + p.y.toFixed(1) + 'px, 0px) perspective(' + FOCAL + 'px) scale(' + p.s.toFixed(4) + ') rotateX(' + f.pitchDeg.toFixed(2) + 'deg)';
         });
 
-        if (loadMoreBtn) {
-          loadMoreBtn.addEventListener('click', function () {
-            galleryState.visibleCount += PAGE_SIZE;
-            renderGallery();
-          });
-        }
-
-        if (lightboxPrevBtn) {
-          lightboxPrevBtn.addEventListener('click', function () {
-            var list = lightboxState.type === 'poster' ? galleryState.posters : galleryState.videos;
-            lightboxState.index = (lightboxState.index - 1 + list.length) % list.length;
-            renderLightboxContent();
-          });
-        }
-
-        if (lightboxNextBtn) {
-          lightboxNextBtn.addEventListener('click', function () {
-            var list = lightboxState.type === 'poster' ? galleryState.posters : galleryState.videos;
-            lightboxState.index = (lightboxState.index + 1) % list.length;
-            renderLightboxContent();
-          });
-        }
-
-        if (lightboxCloseBtn) lightboxCloseBtn.addEventListener('click', closeLightbox);
-        if (lightboxModal) {
-          lightboxModal.addEventListener('click', function (e) {
-            if (e.target === lightboxModal) closeLightbox();
-          });
-        }
-
-        document.addEventListener('keydown', function (e) {
-          if (!lightboxModal || !lightboxModal.classList.contains('is-open')) return;
-          if (e.key === 'Escape') closeLightbox();
-          if (e.key === 'ArrowLeft' && lightboxPrevBtn) lightboxPrevBtn.click();
-          if (e.key === 'ArrowRight' && lightboxNextBtn) lightboxNextBtn.click();
+        monuments.forEach(function (mon) {
+          var u = parseFloat(mon.dataset.s) - scrollS;
+          if (u < -940 || u > 380) { mon.style.opacity = '0'; mon.style.visibility = 'hidden'; return; }
+          var fm = sampleRibbon(u), pm = project3D(0, fm.y, fm.z);
+          if (!pm) { mon.style.opacity = '0'; return; }
+          var mFade = 1;
+          if (u < -600) mFade = Math.max(0, 1 - (-600 - u) / 320);
+          else if (u > 210) mFade = Math.max(0, 1 - (u - 210) / 160);
+          mon.style.visibility = 'visible';
+          mon.style.opacity = mFade.toFixed(3);
+          mon.style.transform = 'translate3d(-50%, -100%, 0) translate3d(0px, ' + pm.y.toFixed(1) + 'px, 0px) scale(' + (pm.s * 0.96).toFixed(4) + ')';
         });
 
-        renderGallery();
-        syncGalleryFromSource();
-      } catch (err) {
-        console.error('Gallery init error:', err);
+        if (W > 1120) {
+          var activeRail = railItems[activeIdx];
+          var rb = activeRail.getBoundingClientRect();
+          var fEdge = sampleRibbon(Math.max(-280, Math.min(220, STATIONS[activeIdx].s - scrollS)));
+          var pEdge = project3D(-RIBBON_HALF_W, fEdge.y, fEdge.z);
+          if (pEdge && pEdge.x > rb.right + 16) {
+            var x1 = rb.right + 10, y1 = rb.top + rb.height * 0.5, mx = (x1 + pEdge.x) * 0.5;
+            leaderPath.setAttribute('d', 'M ' + x1 + ' ' + y1 + ' C ' + mx + ' ' + y1 + ', ' + mx + ' ' + pEdge.y + ', ' + pEdge.x + ' ' + pEdge.y);
+            leaderDot.setAttribute('cx', pEdge.x);
+            leaderDot.setAttribute('cy', pEdge.y);
+            leaderDot.setAttribute('opacity', '1');
+          }
+        }
       }
+
+      function sync3DScrollTarget() {
+        if (currentMode !== '3d') return;
+        var maxWinY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        targetS = (window.scrollY / maxWinY) * MAX_WORLD_S;
+      }
+
+      function jumpTo3DStation(idx) {
+        var clamped = Math.max(0, Math.min(STATIONS.length - 1, idx));
+        var maxWinY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo({ top: (STATIONS[clamped].s / MAX_WORLD_S) * maxWinY, behavior: 'smooth' });
+      }
+
+      railItems.forEach(function (btn) {
+        btn.addEventListener('click', function () { jumpTo3DStation(parseInt(btn.dataset.idx, 10)); });
+      });
+      document.querySelectorAll('[data-jump]').forEach(function (btn) {
+        btn.addEventListener('click', function () { jumpTo3DStation(parseInt(btn.dataset.jump, 10)); });
+      });
+      document.getElementById('brandHome3d').addEventListener('click', function (e) {
+        e.preventDefault();
+        jumpTo3DStation(0);
+      });
+
+      window.addEventListener('scroll', function () {
+        if (currentMode === '3d') sync3DScrollTarget();
+        else handleFlatScroll();
+      }, { passive: true });
+
+      document.addEventListener('keydown', function (e) {
+        if (lbModal.classList.contains('is-open')) {
+          if (e.key === 'Escape') closeLightbox();
+          if (e.key === 'ArrowLeft') document.getElementById('lightboxPrevBtn').click();
+          if (e.key === 'ArrowRight') document.getElementById('lightboxNextBtn').click();
+          return;
+        }
+        if (currentMode === '3d' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+          if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+            e.preventDefault();
+            window.scrollBy({ top: 380, behavior: 'smooth' });
+          } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+            e.preventDefault();
+            window.scrollBy({ top: -380, behavior: 'smooth' });
+          }
+        }
+      });
+
+      function resizeStage() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        stageCanvas.width = Math.floor(W * dpr);
+        stageCanvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function animate3D(now) {
+        if (currentMode !== '3d') { rafId = null; return; }
+        scrollS += (targetS - scrollS) * 0.12;
+        renderStage(now * 0.001);
+        update3DDomAndChrome();
+        rafId = requestAnimationFrame(animate3D);
+      }
+
+      function start3DLoop() {
+        if (!rafId) rafId = requestAnimationFrame(animate3D);
+      }
+
+      function stop3DLoop() {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      }
+
+      window.addEventListener('resize', function () {
+        if (currentMode === '3d') resizeStage();
+      });
+
+      window.onload = function () {
+        renderChatViews();
+        renderGalleryViews();
+        resizeStage();
+        sync3DScrollTarget();
+        start3DLoop();
+      };
     })();
   </script>
 </body>
