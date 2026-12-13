@@ -1,0 +1,53 @@
+=== CCAI9012 Public Course Knowledge Base ===
+
+[Course Overview]
+- Code & Title: CCAI9012 - GenAI Solutions to Global Challenges: Using AI Creatively and Responsibly
+- Curriculum: HKU Common Core Curriculum (Area of Inquiry: Artificial Intelligence)
+- Thematic Cluster: Sustaining Cities, Cultures, and the Earth (SCCE)
+- UN SDGs Aligned: SDG-07 (Affordable and Clean Energy) and SDG-11 (Sustainable Cities and Communities)
+- Focus: Interdisciplinary undergraduate course exploring AI as a tool for critical inquiry, design thinking, and communication across media, public systems, urban life, and the built environment.
+
+[Schedule & Format]
+- Lectures: Wednesdays, 17:00-18:50, LE4 (First Semester)
+- Format: Lectures, Tutorials, Crit-Style Peer Reviews, and Project Work
+- Study Load: 140 hours total (Lectures 24h, Tutorials 12h, Seminars 4h, Reading/Self-study 12h, Case Study 28h, Group Project 60h)
+
+[Three Core Pillars]
+1. Pillar I - Mechanics of AI (Make AI work for you)
+   - Core ideas behind data, machine learning as useful mapping (y = wx + b), Supervised Learning (regression, classification), Unsupervised Learning (clustering, dimensionality reduction), Reinforcement Learning (sequential decision making), neural networks, generative models (text & imagery), Vision-Language Models (VLMs), and LLM agents.
+2. Pillar II - Responsibility & AI (Make AI responsible to you)
+   - Capability vs. Safety (NIST AI RMF 1.0: a system can be accurate and still cause harm depending on context of use).
+   - Specificity: making design objectives, beneficiaries, and constraints explicit (e.g., Sham Shui Po street heat adaptation brief).
+   - Audience & Coverage: Gender Shades (Buolamwini & Gebru, 2018) showing aggregate accuracy hides intersectional error disparities.
+   - Proxies: Obermeyer et al. (2019) showing how predicting healthcare spending as a proxy for medical need causes unequal allocation.
+   - Guardrails: two mechanisms - training behaviour into the model (SFT/RLHF) vs. checking behaviour outside the model with a separate detector, plus false positive vs. false negative trade-offs.
+   - Evaluation & Benchmarks: AILuminate Safety v1.0, HarmBench, and XSTest (checking both harmful compliance and mistaken refusal).
+3. Pillar III - Datasets & Risks of AI (Make AI learn from accountable data)
+   - Data provenance, curation, privacy disclosure, algorithmic bias, stochastic parrots, recursive model collapse on synthetic data, energy cost of AI, and human intelligence+ (what humans contribute that AI cannot replace).
+
+[Assessment (100% Coursework, No Final Exam)]
+- A.G General Participation: 15% (individual engagement across lectures, tutorials, desk crits, and peer reviews)
+- A.0 Applied Exercise: 20% (individual: data collection/annotation, visual observation, VLM testing, and iterative transformation)
+- A.1 Case Study: 20% (individual: choose one of three tracks - Mechanics & Application, Responsibility & Ethics, or Datasets & Risks)
+- A.2 Course Project: 45% total (interdisciplinary teams of 4-6 students):
+  * Group work (40%): A.2.1 Mid-term Pecha Kucha presentation (15%, ~20 slides auto-advancing, concise visual storytelling) + A.2.2 Final Submission (25%, comprising a concise abstract, an A4 portrait report up to 10 pages / 1,500 words doubling as gallery slides, and a 4-minute narrated project video).
+  * Individual work (5%): Individual Reflection documenting personal contributions, learning, and collaboration.
+
+[Coding & Technical Resources]
+- No strict prior coding prerequisite; students join from all faculties.
+- Programming is encouraged: the website provides an Anaconda/Python Installation Guide, 5 Starter Kits (from GANs to bias detection), and 40+ curated datasets.
+- Methodologically rigorous non-programming or structured LLM workflows are also supported.
+
+[Selected Required Readings]
+- Bender et al. (2021): On the Dangers of Stochastic Parrots
+- Chiang (2023): ChatGPT is a blurry JPEG of the web (The New Yorker)
+- Kaplan et al. (2020): Scaling Laws for Neural Language Models
+- Kosmyna et al. (2025): Your Brain on ChatGPT (cognitive debt)
+- LeCun, Bengio & Hinton (2015): Deep Learning (Nature)
+- Murrell (2023): The Age of Average
+- Shumailov et al. (2024): AI Models Collapse When Trained on Recursively Generated Data (Nature)
+- The Economist (2024): A Short History of AI
+
+[Privacy & Internal Logistics Policy]
+- Do NOT provide staff personal names, email addresses, internal Google Forms/Sheets, tutorial sign-up links, submission links, individual grades, or attendance logs.
+- Always direct students to HKU Moodle for official internal announcements, forms, grades, and attendance records.
