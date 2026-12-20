@@ -233,6 +233,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 {content}
         </main>
     </div>
+    <script src=\"{chatbot_href}\" defer></script>
 </body>
 </html>
 """
@@ -264,8 +265,18 @@ def _nav_active_classes(cfg: dict, *, active_key: str | None) -> dict[str, str]:
 def _render_nav_items(cfg: dict, *, base_href: str, active_key: str | None) -> str:
     active_classes = _nav_active_classes(cfg, active_key=active_key)
 
+    flat_entries = _flatten_pages_tree(cfg)
+    has_welcome_in_cfg = any(
+        (isinstance(e["node"].get("href"), str) and e["node"]["href"].strip().lower() == "welcome.html")
+        or (isinstance(e["node"].get("output"), str) and e["node"]["output"].strip().lower() == "welcome.html")
+        for e in flat_entries
+    )
+
     lines: list[str] = []
-    for entry in _flatten_pages_tree(cfg):
+    if not has_welcome_in_cfg:
+        lines.append(f'                <li><a href="{base_href}Welcome.html">Welcome</a></li>')
+
+    for entry in flat_entries:
         node = entry["node"]
         key = node.get("key")
         label = node.get("label") or node.get("title") or key
@@ -304,6 +315,7 @@ def _render_html(cfg: dict, *, title: str, html_content: str, active_key: str | 
         content=html_content,
         nav_items=_render_nav_items(cfg, base_href=base_href, active_key=active_key),
         css_href=css_href,
+        chatbot_href=f"{base_href}chatbot-widget.js",
     )
 
 
@@ -588,6 +600,7 @@ def _wrap_api_pages_with_site_chrome(*, docs_dir: Path, cfg: dict, site_root: Pa
             content_html,
             "    </main>",
             "  </div>",
+            f"  <script src=\"{base_href}chatbot-widget.js\" defer></script>",
             "</body>",
             "</html>",
             "<!-- END PDOC WRAPPER -->",
